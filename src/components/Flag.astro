@@ -1,0 +1,29 @@
+---
+// Bandeiras desenhadas em SVG: o Windows não exibe emoji de bandeira.
+const { lang } = Astro.props as { lang: 'pt' | 'en' };
+---
+
+{lang === 'pt' ? (
+  <svg class="flag" viewBox="0 0 28 20" aria-hidden="true">
+    <rect width="28" height="20" fill="#009c3b" />
+    <path d="M14 2.4 25.6 10 14 17.6 2.4 10Z" fill="#ffdf00" />
+    <circle cx="14" cy="10" r="4.6" fill="#002776" />
+    <path d="M9.6 8.9c3-.7 6.3.2 8.8 2.2" fill="none" stroke="#fff" stroke-width="1" />
+  </svg>
+) : (
+  <svg class="flag" viewBox="0 0 28 20" aria-hidden="true">
+    <rect width="28" height="20" fill="#fff" />
+    <path
+      d="M0 .77H28M0 3.85H28M0 6.92H28M0 10H28M0 13.08H28M0 16.15H28M0 19.23H28"
+      stroke="#b22234"
+      stroke-width="1.54"
+    />
+    <rect width="13" height="10.77" fill="#3c3b6e" />
+    <path
+      d="M2 2h0M5 2h0M8 2h0M11 2h0M3.5 4.2h0M6.5 4.2h0M9.5 4.2h0M2 6.4h0M5 6.4h0M8 6.4h0M11 6.4h0M3.5 8.6h0M6.5 8.6h0M9.5 8.6h0"
+      stroke="#fff"
+      stroke-width="1.15"
+      stroke-linecap="round"
+    />
+  </svg>
+)}

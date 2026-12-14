@@ -6,6 +6,9 @@ export const site = {
   /** true = mostra o aviso de conteúdo demonstrativo e pede aos buscadores que não indexem. */
   demo: true,
 
+  /** Efeito de TV de tubo (linhas de varredura e franja colorida). false desliga. */
+  tv: true,
+
   /** Preenchido automaticamente na publicação (ver astro.config.mjs). */
   url: (import.meta.env.SITE ?? '').replace(/\/$/, ''),
 

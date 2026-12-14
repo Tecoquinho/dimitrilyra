@@ -1,6 +1,7 @@
 ---
+import Flag from './Flag.astro';
 import { site } from '../config/site';
-import { t, route, type Lang, type Page } from '../i18n/ui';
+import { t, route, langs, type Lang, type Page } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -9,7 +10,7 @@ interface Props {
 }
 const { lang, page, slug } = Astro.props;
 const ui = t(lang);
-const other: Lang = lang === 'pt' ? 'en' : 'pt';
+const names: Record<Lang, string> = { pt: 'Português (Brasil)', en: 'English (US)' };
 const items = ['portfolio', 'experiments', 'about', 'contact'] as const;
 ---
 
@@ -24,8 +25,20 @@ const items = ['portfolio', 'experiments', 'about', 'contact'] as const;
     {items.map((item) => (
       <a href={route(lang, item)} aria-current={page === item ? 'page' : undefined}>{ui.nav[item]}</a>
     ))}
-    <a class="lang mono" href={route(other, page, slug)} hreflang={other} lang={other} data-astro-reload>
-      {other.toUpperCase()}
-    </a>
+    <span class="langs">
+      {langs.map((code) => (
+        <a
+          href={route(code, page, slug)}
+          hreflang={code}
+          lang={code}
+          aria-current={code === lang ? 'true' : undefined}
+          aria-label={names[code]}
+          title={names[code]}
+          data-astro-reload
+        >
+          <Flag lang={code} />
+        </a>
+      ))}
+    </span>
   </nav>
 </header>

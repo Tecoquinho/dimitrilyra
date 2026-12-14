@@ -55,6 +55,57 @@ function header(signal: AbortSignal) {
 
 /** Estalo de claquete sintetizado (só toca em resposta a um clique). */
 let audio: AudioContext | undefined;
+
+/** Chiado de TV fora do ar, sumindo quando o sinal "pega". */
+function hiss(seconds: number) {
+  audio ??= new AudioContext();
+  const length = Math.floor(audio.sampleRate * seconds);
+  const buffer = audio.createBuffer(1, length, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+  const source = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  const gain = audio.createGain();
+  const now = audio.currentTime;
+  source.buffer = buffer;
+  filter.type = 'highpass';
+  filter.frequency.value = 900;
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.16, now + 0.05);
+  gain.gain.setValueAtTime(0.16, now + seconds * 0.6);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
+  source.connect(filter).connect(gain).connect(audio.destination);
+  source.start(now);
+}
+
+/** Chuvisco: ruído em baixa resolução com uma faixa rolando. Devolve a função que o desliga. */
+function snow(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext('2d')!;
+  canvas.width = 320;
+  canvas.height = Math.round((320 * window.innerHeight) / window.innerWidth);
+  const frame = ctx.createImageData(canvas.width, canvas.height);
+  const pixels = new Uint32Array(frame.data.buffer);
+  let id = 0;
+  let last = 0;
+  const draw = (now: number) => {
+    id = requestAnimationFrame(draw);
+    if (now - last < 33) return;
+    last = now;
+    const band = ((now / 5) % (canvas.height * 1.6)) - canvas.height * 0.3;
+    for (let y = 0; y < canvas.height; y++) {
+      const dim = Math.abs(y - band) < canvas.height * 0.09 ? 0.45 : 1;
+      const line = 0.82 + Math.random() * 0.18;
+      for (let x = 0; x < canvas.width; x++) {
+        const v = (20 + Math.random() * 190) * dim * line;
+        pixels[y * canvas.width + x] = 0xff000000 | (v << 16) | (v << 8) | v;
+      }
+    }
+    ctx.putImageData(frame, 0, 0);
+  };
+  id = requestAnimationFrame(draw);
+  return () => cancelAnimationFrame(id);
+}
+
 function clack() {
   audio ??= new AudioContext();
   const length = Math.floor(audio.sampleRate * 0.09);
@@ -90,25 +141,58 @@ function clapper(signal: AbortSignal) {
   );
 }
 
+/** Abertura: claquete, chiado de TV, o sinal pega e o site aparece. */
 function intro(signal: AbortSignal) {
   const el = $('[data-intro]');
   if (!el) return;
-  if (!document.documentElement.classList.contains('intro-on') || sessionStorage.getItem('dl-intro')) {
+  const root = document.documentElement;
+  if (!root.classList.contains('intro-on') || sessionStorage.getItem('dl-intro')) {
     el.hidden = true;
+    root.classList.add('intro-done');
     return;
   }
   sessionStorage.setItem('dl-intro', '1');
-  let done = false;
-  const close = () => {
-    if (done) return;
-    done = true;
-    el.classList.add('out');
-    setTimeout(() => (el.hidden = true), 650);
+
+  const timers: number[] = [];
+  const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+  let stopSnow: (() => void) | undefined;
+  let started = false;
+
+  const finish = () => {
+    timers.forEach(clearTimeout);
+    stopSnow?.();
+    document.body.classList.remove('tuning');
+    root.classList.add('intro-done');
+    el.hidden = true;
   };
-  const timer = setTimeout(close, 2000);
-  el.addEventListener('click', close, { signal });
-  window.addEventListener('keydown', close, { signal });
-  signal.addEventListener('abort', () => clearTimeout(timer));
+  // Navegadores só liberam áudio depois de um clique: sem ele a abertura segue muda.
+  const start = (sound: boolean) => {
+    if (started) return;
+    started = true;
+    el.classList.add('clap');
+    if (sound) clack();
+    at(600, () => {
+      el.classList.add('static');
+      stopSnow = snow($<HTMLCanvasElement>('canvas', el)!);
+      if (sound) hiss(1.7);
+    });
+    at(1700, () => {
+      el.classList.add('tune');
+      root.classList.add('intro-done');
+      document.body.classList.add('tuning');
+    });
+    at(2600, finish);
+  };
+
+  at(2800, () => start(false));
+  $('[data-intro-clap]', el)!.addEventListener('click', () => start(true), { signal });
+  $('[data-intro-skip]', el)!.addEventListener('click', finish, { signal });
+  window.addEventListener('keydown', (e) => e.key === 'Escape' && finish(), { signal });
+  signal.addEventListener('abort', () => {
+    timers.forEach(clearTimeout);
+    stopSnow?.();
+    document.body.classList.remove('tuning');
+  });
 }
 
 function reel(signal: AbortSignal) {

@@ -12,13 +12,18 @@ const selected = (await getProjects()).filter((p) => p.data.featured).slice(0, 4
 ---
 
 <div class="intro" data-intro>
+  <canvas class="intro-static" aria-hidden="true"></canvas>
+  <span class="intro-osd mono" aria-hidden="true">{ui.slate.channel}</span>
   <Clapper lang={lang} auto />
-  <button type="button" class="intro-skip mono">{ui.slate.skip}</button>
+  <p class="intro-hint mono">{ui.slate.enter}</p>
+  <button type="button" class="intro-skip mono" data-intro-skip>{ui.slate.skip}</button>
 </div>
 <script is:inline>
   // A abertura aparece uma vez por visita e nunca para quem prefere menos movimento.
   if (!sessionStorage.getItem('dl-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('intro-on');
+    // garantia: o nome aparece mesmo se o restante do script falhar
+    setTimeout(() => document.documentElement.classList.add('intro-done'), 9000);
   }
 </script>
 

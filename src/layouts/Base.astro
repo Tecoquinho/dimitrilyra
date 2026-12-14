@@ -41,7 +41,7 @@ const desc = description ?? ui.description;
     {site.url && <link rel="alternate" hreflang="en" href={site.url + route('en', page, slug)} />}
     <ClientRouter />
   </head>
-  <body data-page={page}>
+  <body data-page={page} class:list={[site.tv && 'tv']}>
     <a class="skip" href="#conteudo">{ui.skip}</a>
     <Header lang={lang} page={page} slug={slug} />
     <main id="conteudo">
@@ -49,6 +49,7 @@ const desc = description ?? ui.description;
     </main>
     <Footer lang={lang} page={page} />
     {site.demo && <p class="demo-badge">{ui.demo}</p>}
+    {site.tv && <div class="crt" aria-hidden="true"></div>}
 
     <dialog class="modal" data-modal aria-label={ui.project.open}>
       <button type="button" class="modal-close" data-modal-close>{ui.close}</button>
