@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '../config/site';
+import { t, tx, route, asset, type Lang } from '../i18n/ui';
+import { getProjects, imageUrl } from '../lib/content';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const projects = (await getProjects()).filter((p) => p.data.featured).slice(0, 5);
+const frames = await Promise.all(
+  projects.map(async (p) => ({
+    src: await imageUrl(p.data.cover, 1920),
+    small: await imageUrl(p.data.cover, 1080),
+    title: tx(p.data.title, lang),
+    scene: tx(p.data.scene, lang),
+    href: route(lang, 'portfolio', p.id),
+  })),
+);
+const first = projects[0];
+---
+
+<section class="reel" data-reel data-frames={JSON.stringify(frames)} data-pause={ui.reel.pause} data-play={ui.reel.play}>
+  <div class="reel-media">
+    {first && <Image src={first.data.cover} alt="" widths={[640, 1080, 1600, 1920]} sizes="100vw" loading="eager" fetchpriority="high" />}
+    {site.showreel.loop ? (
+      <video src={asset(site.showreel.loop)} autoplay muted loop playsinline></video>
+    ) : (
+      <canvas data-reel-canvas aria-hidden="true"></canvas>
+    )}
+  </div>
+
+  <div class="reel-copy">
+    <h1 class="name"><span>Dimitri</span> <span>Lyra</span></h1>
+    <p class="role"><strong>{site.role}</strong> <em class="serif">{ui.focus}</em></p>
+    <div class="reel-actions">
+      <button type="button" class="btn solid" data-video={site.showreel.video} data-empty={ui.reel.empty}>▶ {ui.reel.watch}</button>
+      {!site.showreel.loop && <p class="hint mono">{ui.reel.lens}</p>}
+    </div>
+  </div>
+
+  {!site.showreel.loop && frames[0] && (
+    <div class="reel-bar">
+      <a class="slate mono" href={frames[0].href} data-reel-link>
+        <span data-reel-scene>{frames[0].scene}</span>
+        <strong data-reel-title>{frames[0].title} →</strong>
+      </a>
+      <div class="strip">
+        {frames.map((f, i) => (
+          <button type="button" data-reel-go={i} aria-label={`${ui.reel.frame} ${i + 1}: ${f.title}`}><i></i></button>
+        ))}
+      </div>
+      <button type="button" class="reel-pause mono" data-reel-toggle>{ui.reel.pause}</button>
+    </div>
+  )}
+</section>

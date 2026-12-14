@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import Card from '../components/Card.astro';
+import { t, tx, route, type Lang } from '../i18n/ui';
+import { getProjects, imageUrl } from '../lib/content';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const projects = await getProjects();
+const categories = (['publicidade', 'filme', 'autoral', 'imagem'] as const).filter((c) =>
+  projects.some((p) => p.data.category === c),
+);
+const rows = await Promise.all(projects.map(async (p) => ({ p, preview: await imageUrl(p.data.cover, 1600) })));
+---
+
+<section class="page-head wrap">
+  <h1 class="display">{ui.portfolio.title}</h1>
+  <p class="serif">{ui.portfolio.intro}</p>
+</section>
+
+<section class="wrap" data-portfolio data-view="grid">
+  <div class="toolbar mono">
+    <div class="filters">
+      <button type="button" data-filter="all" aria-pressed="true">{ui.portfolio.all} <sup>{projects.length}</sup></button>
+      {categories.map((c) => (
+        <button type="button" data-filter={c} aria-pressed="false">
+          {ui.categories[c]} <sup>{projects.filter((p) => p.data.category === c).length}</sup>
+        </button>
+      ))}
+    </div>
+    <div class="views">
+      <button type="button" data-view-btn="grid" aria-pressed="true">{ui.portfolio.grid}</button>
+      <button type="button" data-view-btn="index" aria-pressed="false">{ui.portfolio.index}</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    {projects.map((project) => <Card project={project} lang={lang} />)}
+  </div>
+
+  <div class="index">
+    <div class="index-bg" aria-hidden="true"><img alt="" data-index-bg /></div>
+    <ol>
+      {rows.map(({ p, preview }, i) => (
+        <li data-category={p.data.category}>
+          <a href={route(lang, 'portfolio', p.id)} data-preview={preview}>
+            <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+            <Image src={p.data.cover} alt="" widths={[240, 480]} sizes="120px" />
+            <strong>{tx(p.data.title, lang)}</strong>
+            <span class="mono">{ui.categories[p.data.category]} · {p.data.year}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <p class="empty mono" data-empty hidden>{ui.portfolio.empty}</p>
+</section>

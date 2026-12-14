@@ -1,0 +1,46 @@
+---
+import Reel from '../components/Reel.astro';
+import Process from '../components/Process.astro';
+import Card from '../components/Card.astro';
+import Clapper from '../components/Clapper.astro';
+import { t, route, type Lang } from '../i18n/ui';
+import { getProjects } from '../lib/content';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const selected = (await getProjects()).filter((p) => p.data.featured).slice(0, 4);
+---
+
+<div class="intro" data-intro>
+  <Clapper lang={lang} auto />
+  <button type="button" class="intro-skip mono">{ui.slate.skip}</button>
+</div>
+<script is:inline>
+  // A abertura aparece uma vez por visita e nunca para quem prefere menos movimento.
+  if (!sessionStorage.getItem('dl-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('intro-on');
+  }
+</script>
+
+<Reel lang={lang} />
+
+<section class="statement wrap">
+  <div class="statement-text">
+    <p class="serif">{ui.home.statement}</p>
+    <p class="mono">{ui.home.where}</p>
+  </div>
+  <figure class="statement-slate">
+    <Clapper lang={lang} />
+    <figcaption class="mono">{ui.slate.hint}</figcaption>
+  </figure>
+</section>
+
+<Process lang={lang} />
+
+<section class="selected wrap">
+  <h2 class="display">{ui.home.selected}</h2>
+  <div class="selected-grid">
+    {selected.map((project) => <Card project={project} lang={lang} />)}
+  </div>
+  <a class="btn" href={route(lang, 'portfolio')}>{ui.home.all} →</a>
+</section>

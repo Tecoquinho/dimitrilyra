@@ -1,0 +1,35 @@
+---
+import { site } from '../config/site';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** true = versão da abertura: bate sozinha e não é um botão. */
+  auto?: boolean;
+}
+const { lang, auto = false } = Astro.props;
+const ui = t(lang).slate;
+const today = new Date();
+const date = `${String(today.getMonth() + 1).padStart(2, '0')}.${today.getFullYear()}`;
+const Tag = auto ? 'div' : 'button';
+---
+
+<Tag
+  class:list={['clapper', auto ? 'auto' : 'manual']}
+  type={auto ? undefined : 'button'}
+  data-clapper={auto ? undefined : true}
+  aria-label={auto ? undefined : `${ui.label}: ${site.name}. ${ui.hint}`}
+>
+  <span class="clap-arm"></span>
+  <span class="clap-bar"></span>
+  <span class="clap-board">
+    <span class="cell wide title"><small>{ui.production}</small><b>{site.name}</b></span>
+    <span class="cell wide"><small>{ui.role}</small><b>{site.role}</b></span>
+    <span class="cell"><small>{ui.roll}</small><b>AI</b></span>
+    <span class="cell"><small>{ui.scene}</small><b>01</b></span>
+    <span class="cell"><small>{ui.take}</small><b data-take>01</b></span>
+    <span class="cell wide"><small>{ui.format}</small><b>{ui.formatValue}</b></span>
+    <span class="cell half"><small>{ui.place}</small><b>Rio de Janeiro</b></span>
+    <span class="cell half"><small>{ui.date}</small><b>{date}</b></span>
+  </span>
+</Tag>

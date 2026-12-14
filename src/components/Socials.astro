@@ -1,0 +1,27 @@
+---
+import { site } from '../config/site';
+import { t, type Lang } from '../i18n/ui';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const links = [
+  ['Instagram', site.social.instagram],
+  ['Behance', site.social.behance],
+  ['Vimeo', site.social.vimeo],
+  ['LinkedIn', site.social.linkedin],
+  ['WhatsApp', site.whatsapp && `https://wa.me/${site.whatsapp}`],
+  ['E-mail', site.email && `mailto:${site.email}`],
+] as const;
+---
+
+<ul class="socials">
+  {links.map(([label, href]) => (
+    <li>
+      {href ? (
+        <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener">{label} ↗</a>
+      ) : (
+        <span class="off" title={ui.soon}>{label} <small class="mono">{ui.soon}</small></span>
+      )}
+    </li>
+  ))}
+</ul>

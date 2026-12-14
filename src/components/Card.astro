@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { t, tx, route, type Lang } from '../i18n/ui';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  lang: Lang;
+  sizes?: string;
+}
+const { project, lang, sizes = '(max-width: 760px) 100vw, 50vw' } = Astro.props;
+const { data, id } = project;
+---
+
+<a class="card" href={route(lang, 'portfolio', id)} data-category={data.category}>
+  <figure data-develop>
+    <Image
+      src={data.cover}
+      alt={`${tx(data.title, lang)} — ${tx(data.line, lang)}`}
+      widths={[480, 800, 1200, 1600]}
+      sizes={sizes}
+      transition:name={`capa-${id}`}
+    />
+  </figure>
+  <p class="card-scene mono">{tx(data.scene, lang)}</p>
+  <h3>{tx(data.title, lang)}</h3>
+  <p class="card-meta mono">{t(lang).categories[data.category]} · {data.year}{data.demo && ' · demo'}</p>
+</a>

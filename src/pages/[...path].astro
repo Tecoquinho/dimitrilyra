@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Home from '../views/Home.astro';
+import Portfolio from '../views/Portfolio.astro';
+import Project from '../views/Project.astro';
+import Experiments from '../views/Experiments.astro';
+import About from '../views/About.astro';
+import Contact from '../views/Contact.astro';
+import { langs, pages, pathOf, t, tx, type Lang, type Page } from '../i18n/ui';
+import { getProjects } from '../lib/content';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  const path = (url: string) => url.replace(/^\/|\/$/g, '') || undefined;
+  return langs.flatMap((lang) => [
+    ...pages.map((page) => ({ params: { path: path(pathOf(lang, page)) }, props: { lang, page } })),
+    ...projects.map((p) => ({
+      params: { path: path(pathOf(lang, 'portfolio', p.id)) },
+      props: { lang, page: 'portfolio' as const, slug: p.id },
+    })),
+  ]);
+}
+
+const { lang, page, slug } = Astro.props as { lang: Lang; page: Page; slug?: string };
+const ui = t(lang);
+const project = slug ? (await getProjects()).find((p) => p.id === slug) : undefined;
+const title = project ? tx(project.data.title, lang) : page === 'home' ? undefined : ui.nav[page];
+const description = project ? tx(project.data.description, lang) : undefined;
+const View = { home: Home, portfolio: Portfolio, experiments: Experiments, about: About, contact: Contact }[page];
+---
+
+<Base lang={lang} page={page} slug={slug} title={title} description={description}>
+  {slug ? <Project lang={lang} slug={slug} /> : <View lang={lang} />}
+</Base>

@@ -1,0 +1,67 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource/courier-prime/latin-400.css';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../config/site';
+import { t, route, asset, type Lang, type Page } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  page: Page;
+  slug?: string | undefined;
+  title?: string;
+  description?: string;
+}
+const { lang, page, slug, title, description } = Astro.props;
+const ui = t(lang);
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} | ${site.role}`;
+const desc = description ?? ui.description;
+---
+
+<!doctype html>
+<html lang={lang === 'pt' ? 'pt-BR' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#0a0908" />
+    {site.demo && <meta name="robots" content="noindex" />}
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content="website" />
+    {site.url && <meta property="og:image" content={site.url + asset('/og.jpg')} />}
+    {site.url && <link rel="canonical" href={site.url + route(lang, page, slug)} />}
+    {site.url && <link rel="alternate" hreflang="pt-BR" href={site.url + route('pt', page, slug)} />}
+    {site.url && <link rel="alternate" hreflang="en" href={site.url + route('en', page, slug)} />}
+    <ClientRouter />
+  </head>
+  <body data-page={page}>
+    <a class="skip" href="#conteudo">{ui.skip}</a>
+    <Header lang={lang} page={page} slug={slug} />
+    <main id="conteudo">
+      <slot />
+    </main>
+    <Footer lang={lang} page={page} />
+    {site.demo && <p class="demo-badge">{ui.demo}</p>}
+
+    <dialog class="modal" data-modal aria-label={ui.project.open}>
+      <button type="button" class="modal-close" data-modal-close>{ui.close}</button>
+      <div class="modal-stage" data-modal-stage></div>
+      <div class="modal-nav" data-modal-nav>
+        <button type="button" data-modal-prev>← {ui.project.prev}</button>
+        <span class="mono" data-modal-count></span>
+        <button type="button" data-modal-next>{ui.project.forward} →</button>
+      </div>
+    </dialog>
+
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>

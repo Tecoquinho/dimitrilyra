@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import { t, tx, type Lang } from '../i18n/ui';
+import { getExperiments, imageUrl } from '../lib/content';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+const items = await Promise.all(
+  (await getExperiments()).map(async (e) => ({ ...e, full: await imageUrl(e.data.cover, 1920) })),
+);
+---
+
+<section class="page-head wrap">
+  <h1 class="display">{ui.experiments.title}</h1>
+  <p class="serif">{ui.experiments.intro}</p>
+</section>
+
+<section class="sheet wrap">
+  {items.map(({ data, full }, i) => (
+    <figure class="neg">
+      <span class="neg-no mono">{String(i + 1).padStart(2, '0')}A</span>
+      <button type="button" data-full={full} aria-label={`${ui.project.open}: ${tx(data.title, lang)}`} data-develop>
+        <Image src={data.cover} alt={tx(data.title, lang)} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 33vw" />
+      </button>
+      <figcaption>
+        <h2>{tx(data.title, lang)}</h2>
+        <time class="mono" datetime={data.date}>{data.date.split('-').reverse().join('.')}</time>
+        <p>{tx(data.note, lang)}</p>
+      </figcaption>
+    </figure>
+  ))}
+</section>

@@ -1,0 +1,459 @@
+import { createStage, type Tex } from './gl';
+
+type Frame = { src: string; small: string; title: string; scene: string; href: string };
+
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
+const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
+
+/** Roda o loop apenas enquanto o elemento está visível. */
+function loop(el: Element, tick: (now: number, dt: number) => void, signal: AbortSignal) {
+  let id = 0;
+  let last = 0;
+  const frame = (now: number) => {
+    tick(now, last ? Math.min(now - last, 100) : 16);
+    last = now;
+    id = requestAnimationFrame(frame);
+  };
+  const io = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(id);
+    last = 0;
+    if (entry?.isIntersecting) id = requestAnimationFrame(frame);
+  });
+  io.observe(el);
+  signal.addEventListener('abort', () => {
+    cancelAnimationFrame(id);
+    io.disconnect();
+  });
+}
+
+function header(signal: AbortSignal) {
+  const bar = $('.top')!;
+  const button = $<HTMLButtonElement>('[data-menu]')!;
+  const setMenu = (open: boolean) => {
+    button.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('menu-open', open);
+  };
+  setMenu(false);
+  button.addEventListener('click', () => setMenu(button.getAttribute('aria-expanded') !== 'true'), { signal });
+  window.addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false), { signal });
+
+  const scrolled = () => bar.classList.toggle('solid', window.scrollY > 40);
+  window.addEventListener('scroll', scrolled, { signal, passive: true });
+  scrolled();
+
+  // Timecode: há quanto tempo a pessoa está "assistindo", a 24 quadros por segundo.
+  const tc = $('[data-timecode]')!;
+  const start = performance.now();
+  const timer = setInterval(() => {
+    const t = (performance.now() - start) / 1000;
+    const p = (n: number) => String(Math.floor(n)).padStart(2, '0');
+    tc.textContent = `${p(t / 3600)}:${p((t / 60) % 60)}:${p(t % 60)}:${p((t % 1) * 24)}`;
+  }, 1000 / 12);
+  signal.addEventListener('abort', () => clearInterval(timer));
+}
+
+/** Estalo de claquete sintetizado (só toca em resposta a um clique). */
+let audio: AudioContext | undefined;
+function clack() {
+  audio ??= new AudioContext();
+  const length = Math.floor(audio.sampleRate * 0.09);
+  const buffer = audio.createBuffer(1, length, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.12));
+  const source = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  const gain = audio.createGain();
+  source.buffer = buffer;
+  filter.type = 'bandpass';
+  filter.frequency.value = 1800;
+  filter.Q.value = 0.8;
+  gain.gain.value = 0.7;
+  source.connect(filter).connect(gain).connect(audio.destination);
+  source.start(audio.currentTime + 0.3);
+}
+
+function clapper(signal: AbortSignal) {
+  let take = 1;
+  $$<HTMLButtonElement>('[data-clapper]').forEach((board) =>
+    board.addEventListener(
+      'click',
+      () => {
+        board.classList.remove('clapping');
+        void board.offsetWidth; // reinicia a animação
+        board.classList.add('clapping');
+        $('[data-take]', board)!.textContent = String(++take).padStart(2, '0');
+        clack();
+      },
+      { signal },
+    ),
+  );
+}
+
+function intro(signal: AbortSignal) {
+  const el = $('[data-intro]');
+  if (!el) return;
+  if (!document.documentElement.classList.contains('intro-on') || sessionStorage.getItem('dl-intro')) {
+    el.hidden = true;
+    return;
+  }
+  sessionStorage.setItem('dl-intro', '1');
+  let done = false;
+  const close = () => {
+    if (done) return;
+    done = true;
+    el.classList.add('out');
+    setTimeout(() => (el.hidden = true), 650);
+  };
+  const timer = setTimeout(close, 2000);
+  el.addEventListener('click', close, { signal });
+  window.addEventListener('keydown', close, { signal });
+  signal.addEventListener('abort', () => clearTimeout(timer));
+}
+
+function reel(signal: AbortSignal) {
+  const root = $('[data-reel]');
+  const canvas = root && $<HTMLCanvasElement>('[data-reel-canvas]', root);
+  if (!root || !canvas) return;
+  const frames: Frame[] = JSON.parse(root.dataset.frames!);
+  const stage = createStage(canvas);
+  const buttons = $$<HTMLButtonElement>('[data-reel-go]', root);
+  const toggle = $<HTMLButtonElement>('[data-reel-toggle]', root);
+  const link = $<HTMLAnchorElement>('[data-reel-link]', root);
+  const still = $<HTMLImageElement>('.reel-media img', root);
+
+  const HOLD = 6000;
+  const FADE = 1800;
+  let index = 0;
+  let next = -1;
+  let held = 0;
+  let fading = 0;
+  let paused = calm();
+  let lens = 0;
+  let lensTarget = 0;
+  const mouse: [number, number] = [0.5, 0.5];
+  const target: [number, number] = [0.5, 0.5];
+  const textures: (Tex | undefined)[] = [];
+  const pending = new Set<number>();
+
+  const load = (i: number) => {
+    if (!stage || textures[i] || pending.has(i)) return;
+    pending.add(i);
+    const url = window.innerWidth < 900 ? frames[i]!.small : frames[i]!.src;
+    stage.load(url).then((t) => (textures[i] = t)).catch(() => {});
+  };
+
+  const label = (i: number) => {
+    const f = frames[i]!;
+    $('[data-reel-scene]', root)!.textContent = f.scene;
+    $('[data-reel-title]', root)!.textContent = `${f.title} →`;
+    link!.href = f.href;
+    buttons.forEach((b, n) => b.setAttribute('aria-current', String(n === i)));
+  };
+
+  const go = (i: number) => {
+    if (i === index || next >= 0) return;
+    load(i);
+    next = i;
+    fading = 0;
+    label(i);
+  };
+
+  buttons.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.reelGo)), { signal }));
+  const sync = () => toggle && (toggle.textContent = paused ? root.dataset.play! : root.dataset.pause!);
+  toggle?.addEventListener('click', () => ((paused = !paused), sync()), { signal });
+  sync();
+  label(0);
+
+  root.addEventListener(
+    'pointermove',
+    (e) => {
+      const r = canvas.getBoundingClientRect();
+      target[0] = (e.clientX - r.left) / r.width;
+      target[1] = 1 - (e.clientY - r.top) / r.height;
+      const overUi = (e.target as Element).closest('a, button, .name span, .role > *');
+      lensTarget = e.pointerType === 'mouse' && !overUi ? 1 : 0;
+    },
+    { signal },
+  );
+  root.addEventListener('pointerleave', () => (lensTarget = 0), { signal });
+
+  load(0);
+  load(1);
+
+  loop(
+    root,
+    (now, dt) => {
+      const bar = buttons[next >= 0 ? next : index]?.firstElementChild as HTMLElement | null;
+      if (!paused && next < 0) held += dt;
+      buttons.forEach((b) => ((b.firstElementChild as HTMLElement).style.transform = 'scaleX(0)'));
+      if (bar) bar.style.transform = `scaleX(${next >= 0 ? 0 : paused ? 1 : Math.min(held / HOLD, 1)})`;
+      if (!paused && next < 0 && held >= HOLD) go((index + 1) % frames.length);
+
+      // Sem WebGL: troca simples da imagem.
+      if (!stage) {
+        if (next >= 0 && still) {
+          still.removeAttribute('srcset');
+          still.src = frames[next]!.src;
+          index = next;
+          next = -1;
+          held = 0;
+        }
+        return;
+      }
+
+      const a = textures[index];
+      if (!a) return;
+      let mix = 0;
+      if (next >= 0 && textures[next]) {
+        fading += dt;
+        mix = calm() ? 1 : Math.min(fading / FADE, 1);
+      }
+      lens += (lensTarget - lens) * 0.12;
+      mouse[0] += (target[0] - mouse[0]) * 0.14;
+      mouse[1] += (target[1] - mouse[1]) * 0.14;
+      const push = calm() ? 0 : Math.min((held + (next >= 0 ? FADE : 0)) / (HOLD + FADE), 1);
+      stage.draw({
+        a,
+        b: next >= 0 ? textures[next] : undefined,
+        mix,
+        time: calm() ? 0 : now / 1000,
+        mouse,
+        lens,
+        zoomA: 1.02 + push * 0.07,
+        zoomB: 1.02,
+      });
+      if (mix >= 1) {
+        index = next;
+        next = -1;
+        held = 0;
+        load((index + 1) % frames.length);
+      }
+    },
+    signal,
+  );
+  signal.addEventListener('abort', () => stage?.destroy());
+}
+
+function processSection(signal: AbortSignal) {
+  const root = $('[data-process]');
+  if (!root) return;
+  const canvas = $<HTMLCanvasElement>('[data-process-canvas]', root)!;
+  const items = $$('[data-stage]', root);
+  const typed = $('[data-typed]', root)!;
+  const script = $('.process-script', root)!;
+  const step = $('[data-step]', root)!;
+  const line = typed.dataset.typed!;
+  const stage = createStage(canvas);
+  let tex: Tex | undefined;
+  let requested = false;
+  let value = 0;
+  if (stage) root.classList.add('live');
+
+  loop(
+    root,
+    (now) => {
+      if (!requested && stage) {
+        requested = true;
+        stage.load(root.dataset.src!).then((t) => (tex = t)).catch(() => root.classList.remove('live'));
+      }
+      const r = root.getBoundingClientRect();
+      const progress = Math.min(Math.max(-r.top / (r.height - window.innerHeight), 0), 1);
+      value += (progress - value) * (calm() ? 1 : 0.14);
+      const s = Math.min(value / 0.9, 1) * 4;
+      const active = Math.min(Math.floor(s), 3);
+      items.forEach((li, i) => li.classList.toggle('on', i === active));
+      step.textContent = String(Math.round(Math.min(value / 0.9, 1) * 50)).padStart(2, '0');
+      typed.textContent = line.slice(0, Math.ceil(line.length * Math.min(value / 0.14, 1)));
+      script.style.opacity = String(Math.min(Math.max((1.15 - s) / 0.4, 0), 1));
+      root.style.setProperty('--box', String(Math.min(Math.max((s - 3.3) / 0.6, 0), 1)));
+      if (stage && tex) stage.draw({ a: tex, time: calm() ? 0 : now / 1000, stage: s });
+    },
+    signal,
+  );
+  signal.addEventListener('abort', () => stage?.destroy());
+}
+
+function portfolio(signal: AbortSignal) {
+  const root = $('[data-portfolio]');
+  if (!root) return;
+  const entries = $$('[data-category]', root);
+  const filters = $$<HTMLButtonElement>('[data-filter]', root);
+  const views = $$<HTMLButtonElement>('[data-view-btn]', root);
+  const bg = $<HTMLImageElement>('[data-index-bg]', root)!;
+
+  const filter = (value: string) => {
+    filters.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === value)));
+    entries.forEach((el) => (el.hidden = value !== 'all' && el.dataset.category !== value));
+    $('[data-empty]', root)!.hidden = entries.some((el) => !el.hidden);
+  };
+  const view = (value: string) => {
+    root.dataset.view = value;
+    views.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewBtn === value)));
+    sessionStorage.setItem('dl-view', value);
+  };
+
+  filters.forEach((b) => b.addEventListener('click', () => filter(b.dataset.filter!), { signal }));
+  views.forEach((b) => b.addEventListener('click', () => view(b.dataset.viewBtn!), { signal }));
+  view(sessionStorage.getItem('dl-view') ?? 'grid');
+
+  $$<HTMLAnchorElement>('[data-preview]', root).forEach((a) => {
+    const show = () => {
+      bg.src = a.dataset.preview!;
+      bg.classList.add('on');
+    };
+    const hide = () => bg.classList.remove('on');
+    a.addEventListener('pointerenter', show, { signal });
+    a.addEventListener('focus', show, { signal });
+    a.addEventListener('pointerleave', hide, { signal });
+    a.addEventListener('blur', hide, { signal });
+  });
+}
+
+/** Imagens que "revelam" ao entrar na tela. */
+function develop(signal: AbortSignal) {
+  if (calm()) return;
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('developed');
+        io.unobserve(e.target);
+      });
+    },
+    { threshold: 0.15 },
+  );
+  $$('[data-develop]').forEach((el) => {
+    // O que já está na tela ao abrir não é escondido.
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.8) return;
+    el.classList.add('develop');
+    io.observe(el);
+  });
+  signal.addEventListener('abort', () => io.disconnect());
+}
+
+function compare(signal: AbortSignal) {
+  $$('[data-compare]').forEach((box) => {
+    const input = $<HTMLInputElement>('input', box)!;
+    input.addEventListener('input', () => box.style.setProperty('--cut', `${input.value}%`), { signal });
+  });
+}
+
+function embedUrl(url: string) {
+  const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/);
+  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1${vimeo[2] ? `&h=${vimeo[2]}` : ''}`;
+  const yt = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0`;
+  return '';
+}
+
+function modal(signal: AbortSignal) {
+  const dialog = $<HTMLDialogElement>('[data-modal]')!;
+  const stage = $('[data-modal-stage]', dialog)!;
+  const nav = $('[data-modal-nav]', dialog)!;
+  const images = $$<HTMLButtonElement>('[data-full]');
+  let current = 0;
+
+  const open = (node: Node, gallery: boolean) => {
+    stage.replaceChildren(node);
+    nav.hidden = !gallery || images.length < 2;
+    if (!dialog.open) dialog.showModal();
+  };
+  const show = (i: number) => {
+    current = (i + images.length) % images.length;
+    const img = new Image();
+    img.src = images[current]!.dataset.full!;
+    img.alt = $<HTMLImageElement>('img', images[current]!)?.alt ?? '';
+    $('[data-modal-count]', dialog)!.textContent = `${current + 1} / ${images.length}`;
+    open(img, true);
+  };
+
+  images.forEach((b, i) => b.addEventListener('click', () => show(i), { signal }));
+  $$<HTMLButtonElement>('[data-video]').forEach((b) =>
+    b.addEventListener(
+      'click',
+      () => {
+        const src = embedUrl(b.dataset.video ?? '');
+        const node = document.createElement(src ? 'iframe' : 'p');
+        if (node instanceof HTMLIFrameElement) {
+          node.src = src;
+          node.allow = 'autoplay; fullscreen; picture-in-picture';
+          node.title = 'Showreel';
+        } else {
+          node.className = 'serif';
+          node.textContent = b.dataset.empty ?? '';
+        }
+        open(node, false);
+      },
+      { signal },
+    ),
+  );
+
+  $('[data-modal-close]', dialog)!.addEventListener('click', () => dialog.close(), { signal });
+  $('[data-modal-prev]', dialog)!.addEventListener('click', () => show(current - 1), { signal });
+  $('[data-modal-next]', dialog)!.addEventListener('click', () => show(current + 1), { signal });
+  dialog.addEventListener('close', () => stage.replaceChildren(), { signal });
+  dialog.addEventListener('click', (e) => (e.target === dialog || e.target === stage) && dialog.close(), { signal });
+  dialog.addEventListener(
+    'keydown',
+    (e) => {
+      if (nav.hidden) return;
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    },
+    { signal },
+  );
+}
+
+function brief(signal: AbortSignal) {
+  const form = $<HTMLFormElement>('[data-brief]');
+  if (!form) return;
+  const labels = JSON.parse(form.dataset.labels!);
+  const status = $('[data-status]', form)!;
+  const text = () => {
+    const d = new FormData(form);
+    const get = (k: string) => String(d.get(k) ?? '').trim();
+    const company = get('company') ? `, ${labels.from} ${get('company')}` : '';
+    const scene = get('scene') ? `\n\n${labels.scene}\n${get('scene')}` : '';
+    return `${labels.hello} ${get('name')}${company}. ${labels.need} ${get('type')} ${labels.when} ${get('when')}.${scene}`;
+  };
+  form.addEventListener('submit', (e) => e.preventDefault(), { signal });
+  $$<HTMLButtonElement>('[data-send]', form).forEach((button) =>
+    button.addEventListener(
+      'click',
+      async () => {
+        const name = form.elements.namedItem('name') as HTMLInputElement;
+        if (!name.value.trim()) {
+          status.textContent = labels.needName;
+          name.focus();
+          return;
+        }
+        status.textContent = '';
+        const message = encodeURIComponent(text());
+        if (button.dataset.send === 'whatsapp') {
+          window.open(`https://wa.me/${form.dataset.whatsapp}?text=${message}`, '_blank', 'noopener');
+        } else if (button.dataset.send === 'email') {
+          location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(labels.subject)}&body=${message}`;
+        } else {
+          try {
+            await navigator.clipboard.writeText(text());
+            status.textContent = labels.copied;
+          } catch {
+            status.textContent = labels.copyFail;
+          }
+        }
+      },
+      { signal },
+    ),
+  );
+}
+
+let controller: AbortController | undefined;
+
+document.addEventListener('astro:page-load', () => {
+  controller?.abort();
+  controller = new AbortController();
+  const { signal } = controller;
+  [header, intro, clapper, reel, processSection, portfolio, develop, compare, modal, brief].forEach((init) => init(signal));
+});
+document.addEventListener('astro:before-swap', () => controller?.abort());

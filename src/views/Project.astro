@@ -1,0 +1,112 @@
+---
+import { Image } from 'astro:assets';
+import { t, tx, route, type Lang } from '../i18n/ui';
+import { getProjects, imageUrl } from '../lib/content';
+
+const { lang, slug } = Astro.props as { lang: Lang; slug: string };
+const ui = t(lang);
+const projects = await getProjects();
+const index = projects.findIndex((p) => p.id === slug);
+const { data, id } = projects[index]!;
+const next = projects[(index + 1) % projects.length]!;
+const gallery = await Promise.all(data.gallery.map(async (img) => ({ img, full: await imageUrl(img, 1920) })));
+const reference = data.reference ? await imageUrl(data.reference, 1920) : '';
+const coverUrl = await imageUrl(data.cover, 1920);
+const meta = [
+  [ui.project.client, data.client],
+  [ui.project.year, String(data.year)],
+  [ui.project.category, ui.categories[data.category]],
+  [ui.project.role, tx(data.role, lang)],
+  [ui.project.tools, data.tools.join(', ')],
+  [ui.project.format, data.format],
+].filter(([, value]) => value);
+---
+
+<article class="project">
+  <div class:list={['project-hero', data.cover.height > data.cover.width && 'tall']}>
+    {data.cover.height > data.cover.width && <img class="backdrop" src={coverUrl} alt="" aria-hidden="true" />}
+    <Image
+      src={data.cover}
+      alt={tx(data.line, lang)}
+      widths={[640, 1080, 1600, 1920]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      transition:name={`capa-${id}`}
+    />
+  </div>
+
+  <header class="project-head wrap">
+    <p class="mono">{tx(data.scene, lang)}</p>
+    <h1 class="display">{tx(data.title, lang)}</h1>
+    <p class="serif">{tx(data.line, lang)}</p>
+  </header>
+
+  <section class="project-info wrap">
+    <dl>
+      {meta.map(([label, value]) => (
+        <div>
+          <dt class="mono">{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+    <div>
+      <h2 class="label mono">{ui.project.about}</h2>
+      <p class="lead">{tx(data.description, lang)}</p>
+    </div>
+  </section>
+
+  {data.video && (
+    <section class="wrap block">
+      <h2 class="label mono">{ui.project.video}</h2>
+      <button type="button" class="facade" data-video={data.video}>
+        <Image src={data.cover} alt="" widths={[640, 1200]} sizes="100vw" />
+        <span>▶ {ui.project.playVideo}</span>
+      </button>
+    </section>
+  )}
+
+  {reference && (
+    <section class="wrap block">
+      <h2 class="label mono">{ui.project.compare}</h2>
+      <div class="compare" style="--cut: 50%" data-compare>
+        <Image src={data.cover} alt={ui.project.after} widths={[640, 1200, 1600]} sizes="100vw" />
+        <img class="compare-ref" src={reference} alt={ui.project.before} loading="lazy" decoding="async" />
+        <span class="tag left mono">{ui.project.before}</span>
+        <span class="tag right mono">{ui.project.after}</span>
+        <input type="range" min="0" max="100" value="50" aria-label={ui.project.compareLabel} />
+      </div>
+    </section>
+  )}
+
+  {gallery.length > 0 && (
+    <section class="wrap block">
+      <h2 class="label mono">{ui.project.gallery}</h2>
+      <div class="gallery">
+        {gallery.map(({ img, full }) => (
+          <button type="button" data-full={full} aria-label={ui.project.open} data-develop>
+            <Image src={img} alt={tx(data.title, lang)} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 50vw" />
+          </button>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {data.credits.length > 0 && (
+    <section class="wrap block">
+      <h2 class="label mono">{ui.project.credits}</h2>
+      <ul class="credits">
+        {data.credits.map((c) => (
+          <li><span class="mono">{tx(c.role, lang)}</span><span>{c.name}</span></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <a class="next" href={route(lang, 'portfolio', next.id)}>
+    <Image src={next.data.cover} alt="" widths={[640, 1200, 1920]} sizes="100vw" />
+    <span class="mono">{ui.project.next}</span>
+    <strong class="display">{tx(next.data.title, lang)} →</strong>
+  </a>
+</article>

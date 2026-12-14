@@ -1,0 +1,58 @@
+---
+import Socials from '../components/Socials.astro';
+import { site } from '../config/site';
+import { t, type Lang } from '../i18n/ui';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang).contact;
+const labels = {
+  hello: ui.hello,
+  from: ui.from,
+  need: ui.need,
+  when: ui.when,
+  scene: ui.scene,
+  subject: ui.subject,
+  copied: ui.copied,
+  copyFail: ui.copyFail,
+  needName: ui.need_name,
+};
+---
+
+<section class="page-head wrap">
+  <h1 class="display">{ui.title}</h1>
+  <p class="serif">{ui.lead}</p>
+</section>
+
+<section class="wrap">
+  <form class="brief" data-brief data-labels={JSON.stringify(labels)} data-email={site.email} data-whatsapp={site.whatsapp} novalidate>
+    <p>
+      {ui.hello}
+      <input name="name" autocomplete="name" placeholder={ui.namePh} aria-label={ui.namePh} />,
+      {ui.from}
+      <input name="company" autocomplete="organization" placeholder={ui.companyPh} aria-label={ui.companyPh} />.
+      {ui.need}
+      <select name="type" aria-label={ui.need}>
+        {ui.types.map((o) => <option>{o}</option>)}
+      </select>
+      {ui.when}
+      <select name="when" aria-label={ui.when}>
+        {ui.deadlines.map((o) => <option>{o}</option>)}
+      </select>.
+    </p>
+    <label>
+      <span class="mono">{ui.scene}</span>
+      <textarea name="scene" rows="4" placeholder={ui.scenePh}></textarea>
+    </label>
+    <div class="brief-actions">
+      <button type="button" class="btn solid" data-send="whatsapp" disabled={!site.whatsapp}>{ui.whatsapp}</button>
+      <button type="button" class="btn" data-send="email" disabled={!site.email}>{ui.email}</button>
+      <button type="button" class="btn" data-send="copy">{ui.copy}</button>
+    </div>
+    <p class="mono status" role="status" data-status>{!site.whatsapp && !site.email ? ui.pending : ''}</p>
+  </form>
+</section>
+
+<section class="wrap block">
+  <h2 class="label mono">{ui.direct}</h2>
+  <Socials lang={lang} />
+</section>

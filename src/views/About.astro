@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/retrato.jpg';
+import { site } from '../config/site';
+import { t, type Lang } from '../i18n/ui';
+
+const { lang } = Astro.props as { lang: Lang };
+const ui = t(lang);
+---
+
+<section class="page-head wrap">
+  <h1 class="display">{ui.about.title}</h1>
+  <p class="serif">{ui.about.lead}</p>
+</section>
+
+<section class="about wrap">
+  <figure data-develop>
+    <Image src={portrait} alt={ui.about.portraitAlt} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 40vw" />
+  </figure>
+  <div>
+    {ui.about.body.map((p) => <p class="lead">{p}</p>)}
+  </div>
+</section>
+
+<section class="wrap block">
+  <h2 class="label mono">{ui.about.craft}</h2>
+  <ul class="skills">
+    {ui.about.skills.map(([name, text]) => (
+      <li><h3>{name}</h3><p>{text}</p></li>
+    ))}
+  </ul>
+</section>
+
+<section class="wrap block">
+  <h2 class="label mono">{ui.about.path}</h2>
+  <ol class="timeline">
+    {ui.about.timeline.map(([year, role, text]) => (
+      <li><span class="mono">{year}</span><h3>{role}</h3><p>{text}</p></li>
+    ))}
+  </ol>
+</section>
+
+<section class="wrap block">
+  <h2 class="label mono">{ui.about.tools}</h2>
+  <ul class="tools">
+    {site.tools.map((tool) => <li>{tool}</li>)}
+  </ul>
+  {site.demo && <p class="mono note">{ui.about.toolsNote}</p>}
+</section>

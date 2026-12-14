@@ -1,0 +1,22 @@
+---
+import Socials from './Socials.astro';
+import { site } from '../config/site';
+import { t, route, type Lang, type Page } from '../i18n/ui';
+
+const { lang, page } = Astro.props as { lang: Lang; page: Page };
+const ui = t(lang);
+---
+
+<footer class="foot">
+  {page !== 'contact' && (
+    <a class="foot-cta" href={route(lang, 'contact')}>
+      <span class="serif">{ui.footer.cta}</span>
+      <span class="display">{ui.footer.talk} →</span>
+    </a>
+  )}
+  <Socials lang={lang} />
+  <p class="foot-base mono">
+    <span>© {new Date().getFullYear()} {site.name}</span>
+    <span>{ui.footer.based}</span>
+  </p>
+</footer>

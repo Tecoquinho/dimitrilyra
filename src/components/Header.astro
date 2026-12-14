@@ -1,0 +1,31 @@
+---
+import { site } from '../config/site';
+import { t, route, type Lang, type Page } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  page: Page;
+  slug?: string | undefined;
+}
+const { lang, page, slug } = Astro.props;
+const ui = t(lang);
+const other: Lang = lang === 'pt' ? 'en' : 'pt';
+const items = ['portfolio', 'experiments', 'about', 'contact'] as const;
+---
+
+<header class="top">
+  <a class="mark" href={route(lang, 'home')}>
+    <strong>{site.name}</strong>
+    <span class="mono">Gen AI Artist</span>
+  </a>
+  <span class="tc mono" data-timecode aria-hidden="true">00:00:00:00</span>
+  <button type="button" class="menu-btn mono" data-menu aria-expanded="false" aria-controls="nav">{ui.menu}</button>
+  <nav id="nav" class="nav">
+    {items.map((item) => (
+      <a href={route(lang, item)} aria-current={page === item ? 'page' : undefined}>{ui.nav[item]}</a>
+    ))}
+    <a class="lang mono" href={route(other, page, slug)} hreflang={other} lang={other} data-astro-reload>
+      {other.toUpperCase()}
+    </a>
+  </nav>
+</header>
