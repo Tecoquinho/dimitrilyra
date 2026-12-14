@@ -54,7 +54,6 @@ const dict = {
       format: 'Formato',
       formatValue: 'Publicidade & Cinema',
       place: 'Locação',
-      date: 'Data',
     },
     reel: {
       watch: 'Assistir ao showreel',
@@ -195,7 +194,6 @@ const dict = {
       format: 'Format',
       formatValue: 'Advertising & Film',
       place: 'Location',
-      date: 'Date',
     },
     reel: {
       watch: 'Watch showreel',

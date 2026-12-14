@@ -113,10 +113,8 @@ button:disabled { cursor: not-allowed; opacity: 0.4; }
 .manual:hover .clap-arm { rotate: -20deg; }
 .clap-board { display: grid !important; grid-template-columns: repeat(6, 1fr); background: #050404; border: 2px solid var(--bone); border-radius: 0 0 8px 8px; box-shadow: 0 2rem 5rem rgb(0 0 0 / 0.6); }
 .clapper .cell { grid-column: span 2; padding: 2.2cqw 3cqw; border-top: 1px solid rgb(237 231 220 / 0.55); min-width: 0; }
-.clapper .cell:nth-child(4), .clapper .cell:nth-child(5), .clapper .cell:last-child { border-left: 1px solid rgb(237 231 220 / 0.55); }
+.clapper .cell:nth-child(4), .clapper .cell:nth-child(5) { border-left: 1px solid rgb(237 231 220 / 0.55); }
 .clapper .wide { grid-column: 1 / -1; }
-.clapper .half { grid-column: span 4; }
-.clapper .half:last-child { grid-column: span 2; }
 .clapper .title { border-top: 0; }
 .clapper small { font: 400 2.8cqw/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute); }
 .clapper b { font-stretch: 122%; font-weight: 650; font-size: 4.6cqw; line-height: 1.2; text-transform: uppercase; }

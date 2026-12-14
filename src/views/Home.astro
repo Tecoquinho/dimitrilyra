@@ -19,12 +19,16 @@ const selected = (await getProjects()).filter((p) => p.data.featured).slice(0, 4
   <button type="button" class="intro-skip mono" data-intro-skip>{ui.slate.skip}</button>
 </div>
 <script is:inline>
-  // A abertura aparece uma vez por visita e nunca para quem prefere menos movimento.
-  if (!sessionStorage.getItem('dl-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // A abertura vale por 30 segundos: passado esse prazo, atualizar ou abrir o site mostra a claquete de novo.
+  // Voltar ao início navegando dentro do site não repete (a marca em window só some ao atualizar).
+  // Nunca aparece para quem prefere menos movimento.
+  if (!window.dlIntroChecked && !matchMedia('(prefers-reduced-motion: reduce)').matches && Date.now() >= Number(localStorage.getItem('dl-intro'))) {
+    localStorage.setItem('dl-intro', Date.now() + 30 * 1000); // duração do token
     document.documentElement.classList.add('intro-on');
     // garantia: o nome aparece mesmo se o restante do script falhar
     setTimeout(() => document.documentElement.classList.add('intro-done'), 9000);
   }
+  window.dlIntroChecked = true;
 </script>
 
 <Reel lang={lang} />

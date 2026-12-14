@@ -151,12 +151,12 @@ function intro(signal: AbortSignal) {
   const el = $('[data-intro]');
   if (!el) return;
   const root = document.documentElement;
-  if (!root.classList.contains('intro-on') || sessionStorage.getItem('dl-intro')) {
+  // quem decide se a abertura aparece (e o prazo de 30 s) é o script em Home.astro
+  if (!root.classList.contains('intro-on')) {
     el.hidden = true;
     root.classList.add('intro-done');
     return;
   }
-  sessionStorage.setItem('dl-intro', '1');
 
   const timers: number[] = [];
   const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));

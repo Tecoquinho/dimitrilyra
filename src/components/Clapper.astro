@@ -9,8 +9,6 @@ interface Props {
 }
 const { lang, auto = false } = Astro.props;
 const { slate: ui, role } = t(lang);
-const today = new Date();
-const date = `${String(today.getMonth() + 1).padStart(2, '0')}.${today.getFullYear()}`;
 ---
 
 <button
@@ -29,7 +27,6 @@ const date = `${String(today.getMonth() + 1).padStart(2, '0')}.${today.getFullYe
     <span class="cell"><small>{ui.scene}</small><b>01</b></span>
     <span class="cell"><small>{ui.take}</small><b data-take>01</b></span>
     <span class="cell wide"><small>{ui.format}</small><b>{ui.formatValue}</b></span>
-    <span class="cell half"><small>{ui.place}</small><b>Rio de Janeiro</b></span>
-    <span class="cell half"><small>{ui.date}</small><b>{date}</b></span>
+    <span class="cell wide"><small>{ui.place}</small><b>Rio de Janeiro</b></span>
   </span>
 </button>
