@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { t, tx, route, type Lang } from '../i18n/ui';
+import { t, tx, route, type Lang, type Text } from '../i18n/ui';
 import { getProjects, imageUrl } from '../lib/content';
 
 const { lang, slug } = Astro.props as { lang: Lang; slug: string };
@@ -12,8 +12,10 @@ const next = projects[(index + 1) % projects.length]!;
 const gallery = await Promise.all(data.gallery.map(async (img) => ({ img, full: await imageUrl(img, 1920) })));
 const reference = data.reference ? await imageUrl(data.reference, 1920) : '';
 const coverUrl = await imageUrl(data.cover, 1920);
+// nomes próprios vêm como texto simples; o resto pode vir como { pt, en }
+const say = (value?: string | Text) => (typeof value === 'object' ? tx(value, lang) : value);
 const meta = [
-  [ui.project.client, data.client],
+  [ui.project.client, say(data.client)],
   [ui.project.year, String(data.year)],
   [ui.project.category, ui.categories[data.category]],
   [ui.project.role, tx(data.role, lang)],
@@ -98,7 +100,7 @@ const meta = [
       <h2 class="label mono">{ui.project.credits}</h2>
       <ul class="credits">
         {data.credits.map((c) => (
-          <li><span class="mono">{tx(c.role, lang)}</span><span>{c.name}</span></li>
+          <li><span class="mono">{tx(c.role, lang)}</span><span>{say(c.name)}</span></li>
         ))}
       </ul>
     </section>

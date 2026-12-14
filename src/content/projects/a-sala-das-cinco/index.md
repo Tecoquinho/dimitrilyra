@@ -17,5 +17,5 @@ role: { pt: "Direção de fotografia sintética", en: "Synthetic cinematography"
 tools: []
 credits:
   - { role: { pt: "Direção e IA generativa", en: "Direction and generative AI" }, name: "Dimitri Lyra" }
-  - { role: { pt: "Som e trilha", en: "Sound and score" }, name: "A preencher" }
+  - { role: { pt: "Som e trilha", en: "Sound and score" }, name: { pt: "A preencher", en: "To be added" } }
 ---

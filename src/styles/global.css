@@ -394,8 +394,8 @@ body:has(.modal[open]) { overflow: hidden; }
   .timeline li { grid-template-columns: 1fr; gap: 0.3rem; }
 }
 
-/* ---------- o aparelho de TV ---------- */
-:root:has(body.tv) { --tv-t: 22px; --tv-r: 22px; --tv-b: 92px; --tv-l: 22px; --screen-h: calc(100svh - var(--tv-t) - var(--tv-b)); --rx: 2.2; --ry: 3.6; }
+/* ---------- a moldura da TV ---------- */
+:root:has(body.tv) { --tv-t: 22px; --tv-r: 22px; --tv-b: 22px; --tv-l: 22px; --screen-h: calc(100svh - var(--tv-t) - var(--tv-b)); --rx: 2.2; --ry: 3.6; }
 body.tv { padding: var(--tv-t) var(--tv-r) var(--tv-b) var(--tv-l); }
 html { scrollbar-color: #7a5a3c #2a170d; }
 .tv .top { top: var(--tv-t); left: var(--tv-l); right: var(--tv-r); }
@@ -406,10 +406,10 @@ html { scrollbar-color: #7a5a3c #2a170d; }
 .tv .intro, .tv .crt { inset: var(--tv-t) var(--tv-r) var(--tv-b) var(--tv-l); }
 .tv .intro .clapper { --w: min(28rem, 76vw, 46svh); }
 .tv .modal { inset: var(--tv-t) var(--tv-r) var(--tv-b) var(--tv-l); margin: 0; width: auto; max-width: none; height: auto; max-height: none; border-radius: 2.2% / 3.6%; }
-.tv .crt, .tv-glass, .tv-off, .tv .intro { border-radius: calc(var(--rx) * 1%) / calc(var(--ry) * 1%); }
+.tv .crt, .tv-glass, .tv .intro { border-radius: calc(var(--rx) * 1%) / calc(var(--ry) * 1%); }
 
-.tv-wood, .tv-glass, .tv-off, .tv-panel { position: fixed; }
-.tv-wood { inset: 0; z-index: 85; pointer-events: none;
+.tv-wood, .tv-glass { position: fixed; pointer-events: none; }
+.tv-wood { inset: 0; z-index: 95;
   background:
     repeating-linear-gradient(91deg, rgb(0 0 0 / 0.22) 0 2px, transparent 2px 9px, rgb(255 196 130 / 0.07) 9px 11px, transparent 11px 23px),
     repeating-linear-gradient(89deg, transparent 0 41px, rgb(0 0 0 / 0.18) 41px 47px, transparent 47px 83px),
@@ -417,58 +417,27 @@ html { scrollbar-color: #7a5a3c #2a170d; }
   --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect width='100' height='100' rx='2.2' ry='3.6'/%3E%3C/svg%3E");
   mask: var(--hole) var(--tv-l) var(--tv-t) / calc(100% - var(--tv-l) - var(--tv-r)) calc(100% - var(--tv-t) - var(--tv-b)) no-repeat, linear-gradient(#000 0 0);
   mask-composite: exclude; }
-.tv-glass { inset: var(--tv-t) var(--tv-r) var(--tv-b) var(--tv-l); z-index: 86; pointer-events: none;
-  box-shadow: 0 0 0 3px #120b07, 0 0 0 6px #9c8768, 0 0 0 8px #1a100a, inset 0 0 14px 6px rgb(0 0 0 / 0.85), inset 0 0 9vmax rgb(0 0 0 / 0.55);
+.tv-glass { inset: var(--tv-t) var(--tv-r) var(--tv-b) var(--tv-l); z-index: 96;
+  box-shadow: 0 0 0 3px #120b07, 0 0 0 5px #9c8768, 0 0 0 7px #1a100a, inset 0 0 14px 6px rgb(0 0 0 / 0.85), inset 0 0 9vmax rgb(0 0 0 / 0.55);
   background: linear-gradient(158deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.018) 22%, transparent 38%), radial-gradient(60% 40% at 82% 96%, rgb(255 255 255 / 0.03), transparent); }
-
-.tv-panel { left: 0; right: 0; bottom: 0; height: var(--tv-b); z-index: 95; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.5rem; padding: 6px calc(var(--tv-l) + 1rem) 0; }
-.tv-grille { height: 46px; max-width: 22rem; border-radius: 8px; border: 1px solid #9c876855; background: repeating-linear-gradient(90deg, #100904 0 4px, #4a2f1d 4px 7px); box-shadow: inset 0 0 12px #000; }
-.tv-brand { font-stretch: 125%; font-weight: 700; text-transform: uppercase; letter-spacing: 0.32em; font-size: 0.85rem; color: #241308; white-space: nowrap; padding: 0.45rem 1.2rem 0.45rem 1.5rem; border-radius: 4px; background: linear-gradient(#e9dcc0, #a8936f 48%, #d8c8a6); box-shadow: 0 2px 6px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.35); }
-.tv-controls { justify-self: end; display: flex; align-items: center; gap: 1rem; }
-.tv-dial { position: relative; width: 52px; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#d9c9a8 0 8deg, #8d795a 8deg 16deg); box-shadow: 0 3px 8px rgb(0 0 0 / 0.7); rotate: var(--turn); transition: rotate 0.3s; }
-.tv-dial::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4a3a2c, #140c07); }
-.tv-dial i { position: absolute; z-index: 1; left: 50%; top: 10px; width: 3px; height: 13px; margin-left: -1.5px; border-radius: 2px; background: var(--signal); }
-.tv-dial:hover { rotate: calc(var(--turn) + 24deg); }
-.tv-readout { display: grid; justify-items: center; min-width: 3.6rem; padding: 0.3rem 0.4rem; border-radius: 4px; background: #0b0705; color: #ffb35c; font-size: 1.15rem; line-height: 1.1; box-shadow: inset 0 0 8px #000; text-shadow: 0 0 6px #ff8a2e; }
-.tv-readout small { font-size: 0.55rem; color: #a8936f; text-shadow: none; }
-.tv-btn { display: grid; place-items: center; width: 44px; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#e9dcc0, #8d795a); color: #241308; box-shadow: 0 3px 8px rgb(0 0 0 / 0.7); }
-.tv-btn svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.tv-btn:active { translate: 0 1px; }
-.sound .slash, .sound[aria-pressed='false'] .waves { display: none; }
-.sound[aria-pressed='false'] .slash { display: block; }
-.tv-led { width: 9px; aspect-ratio: 1; border-radius: 50%; background: var(--signal); box-shadow: 0 0 10px 2px var(--signal); transition: background 0.4s, box-shadow 0.4s; }
-.tv-is-off .tv-led { background: #3b1a10; box-shadow: none; }
 
 /* a troca de canal acontece dentro do vidro */
 html > .channel { inset: var(--tv-t) var(--tv-r) var(--tv-b) var(--tv-l); z-index: 83; border-radius: calc(var(--rx) * 1%) / calc(var(--ry) * 1%); }
 
-/* desligar: a imagem fecha de cima e de baixo */
-.tv-off { inset: var(--tv-t) var(--tv-r) var(--tv-b) var(--tv-l); z-index: 84; pointer-events: none; overflow: hidden; }
-.tv-off::before, .tv-off::after { content: ''; position: absolute; left: 0; right: 0; height: 0; background: #020202; transition: height 0.28s ease-in; }
-.tv-off::before { top: 0; }
-.tv-off::after { bottom: 0; }
-.tv-is-off .tv-off { pointer-events: auto; cursor: pointer; }
-.tv-is-off .tv-off::before, .tv-is-off .tv-off::after { height: 50.5%; }
-.tv-is-off .demo-badge { visibility: hidden; }
+/* botão de som, no menu do site */
+.sound { display: grid; place-items: center; min-width: 2.25rem; min-height: 2.25rem; }
+.sound svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sound .slash, .sound[aria-pressed='false'] .waves { display: none; }
+.sound[aria-pressed='false'] .slash { display: block; }
+.sound[aria-pressed='false'] { color: var(--mute); }
 
 @media (max-width: 760px) {
-  :root:has(body.tv) { --tv-t: 8px; --tv-r: 8px; --tv-b: 68px; --tv-l: 8px; --rx: 4.5; --ry: 2.4; }
+  :root:has(body.tv) { --tv-t: 9px; --tv-r: 9px; --tv-b: 9px; --tv-l: 9px; --rx: 4.5; --ry: 2.4; }
   .tv .nav { inset: var(--tv-t) var(--tv-r) var(--tv-b) var(--tv-l); }
   .tv-wood { --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect width='100' height='100' rx='4.5' ry='2.4'/%3E%3C/svg%3E"); }
-  .tv-panel { display: flex; justify-content: space-between; gap: 0.6rem; padding-inline: 0.8rem; }
-  .tv-grille { display: none; }
-  .tv-brand { font-size: 0.6rem; letter-spacing: 0.18em; padding: 0.4rem 0.6rem; }
-  .tv-controls { gap: 0.6rem; }
-  .tv-dial { width: 44px; }
-  .tv-dial i { top: 9px; height: 11px; }
-  .tv-led { display: none; }
 }
 
 .tv .crt { background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 0.18) 2px 3px), radial-gradient(125% 115% at 50% 50%, transparent 70%, rgb(0 0 0 / 0.3) 100%); }
-@media (max-width: 420px) {
-  .tv-brand { display: none; }
-  .tv-panel { justify-content: center; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }

@@ -8,7 +8,7 @@ interface Props {
   auto?: boolean;
 }
 const { lang, auto = false } = Astro.props;
-const ui = t(lang).slate;
+const { slate: ui, role } = t(lang);
 const today = new Date();
 const date = `${String(today.getMonth() + 1).padStart(2, '0')}.${today.getFullYear()}`;
 ---
@@ -24,7 +24,7 @@ const date = `${String(today.getMonth() + 1).padStart(2, '0')}.${today.getFullYe
   <span class="clap-bar"></span>
   <span class="clap-board">
     <span class="cell wide title"><small>{ui.production}</small><b>{site.name}</b></span>
-    <span class="cell wide"><small>{ui.role}</small><b>{site.role}</b></span>
+    <span class="cell wide"><small>{ui.role}</small><b>{role}</b></span>
     <span class="cell"><small>{ui.roll}</small><b>AI</b></span>
     <span class="cell"><small>{ui.scene}</small><b>01</b></span>
     <span class="cell"><small>{ui.take}</small><b data-take>01</b></span>

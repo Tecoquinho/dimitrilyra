@@ -1,12 +1,12 @@
 // Dados do site. Edite aqui: tudo o que estiver vazio ('') aparece como "em breve".
 export const site = {
   name: 'Dimitri Lyra',
-  role: 'Generative AI Artist',
+  // a função e a assinatura, em cada idioma, ficam em src/i18n/ui.ts
 
   /** true = mostra o aviso de conteúdo demonstrativo e pede aos buscadores que não indexem. */
   demo: true,
 
-  /** TV antiga: moldura com botões, ruído na imagem e troca de canal entre páginas. false desliga. */
+  /** TV antiga: moldura simples, ruído na imagem e troca de canal entre páginas. false desliga. */
   tv: true,
 
   /** Preenchido automaticamente na publicação (ver astro.config.mjs). */

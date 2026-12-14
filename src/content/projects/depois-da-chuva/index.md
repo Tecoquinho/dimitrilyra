@@ -6,7 +6,7 @@ order: 2
 featured: true
 demo: true
 format: '16:9'
-client: "Marca fictícia"
+client: { pt: "Marca fictícia", en: "Fictional brand" }
 cover: ./capa.jpg
 gallery: [./01.jpg, ./02.jpg, ./03.jpg]
 video: ""
@@ -17,5 +17,5 @@ role: { pt: "Conceito visual, imagem e vídeo", en: "Visual concept, imagery and
 tools: []
 credits:
   - { role: { pt: "Direção e IA generativa", en: "Direction and generative AI" }, name: "Dimitri Lyra" }
-  - { role: { pt: "Som e trilha", en: "Sound and score" }, name: "A preencher" }
+  - { role: { pt: "Som e trilha", en: "Sound and score" }, name: { pt: "A preencher", en: "To be added" } }
 ---

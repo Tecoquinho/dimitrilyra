@@ -17,7 +17,7 @@ const items = ['portfolio', 'experiments', 'about', 'contact'] as const;
 <header class="top">
   <a class="mark" href={route(lang, 'home')}>
     <strong>{site.name}</strong>
-    <span class="mono">Gen AI Artist</span>
+    <span class="mono">{ui.tagline}</span>
   </a>
   <span class="tc mono" data-timecode aria-hidden="true">00:00:00:00</span>
   <button type="button" class="menu-btn mono" data-menu aria-expanded="false" aria-controls="nav">{ui.menu}</button>
@@ -39,5 +39,14 @@ const items = ['portfolio', 'experiments', 'about', 'contact'] as const;
         </a>
       ))}
     </span>
+    {site.tv && (
+      <button type="button" class="sound" data-sound aria-pressed="true" aria-label={ui.tv.sound} title={ui.tv.sound}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3.5L13 5v14l-5.500-4.500H4Z" />
+          <path class="waves" d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11" />
+          <path class="slash" d="m16.500 9.500 5 5m0-5-5 5" />
+        </svg>
+      </button>
+    )}
   </nav>
 </header>

@@ -19,7 +19,7 @@ interface Props {
 }
 const { lang, page, slug, title, description } = Astro.props;
 const ui = t(lang);
-const fullTitle = title ? `${title} — ${site.name}` : `${site.name} | ${site.role}`;
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} | ${ui.role}`;
 const desc = description ?? ui.description;
 const channel = `CH ${String(pages.indexOf(page) + 1).padStart(2, '0')} · ${title ?? ui.tv.home}`;
 ---
@@ -51,7 +51,7 @@ const channel = `CH ${String(pages.indexOf(page) + 1).padStart(2, '0')} · ${tit
     </main>
     <Footer lang={lang} page={page} />
     {site.demo && <p class="demo-badge">{ui.demo}</p>}
-    {site.tv && <TvSet lang={lang} page={page} />}
+    {site.tv && <TvSet />}
 
     <dialog class="modal" data-modal aria-label={ui.project.open}>
       <button type="button" class="modal-close" data-modal-close>{ui.close}</button>

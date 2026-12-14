@@ -32,10 +32,12 @@ const dict = {
     nav: { portfolio: 'Portfólio', experiments: 'Experimentos', about: 'Sobre', contact: 'Contato' },
     menu: 'Menu',
     close: 'Fechar',
-    tv: { home: 'Início', sound: 'Som da TV', channel: 'Canal', next: 'Próximo canal', power: 'Ligar ou desligar a TV' },
+    tv: { home: 'Início', sound: 'Som da TV' },
     skip: 'Ir para o conteúdo',
-    description: 'Dimitri Lyra, Generative AI Artist no Rio de Janeiro. Imagens e vídeos com IA para publicidade e cinema.',
-    focus: 'AI Imagery & Video for Advertising and Film',
+    description: 'Dimitri Lyra, artista de IA generativa no Rio de Janeiro. Imagens e vídeos com IA para publicidade e cinema.',
+    role: 'Artista de IA Generativa',
+    tagline: 'Artista de IA',
+    focus: 'Imagens e vídeos com IA para publicidade e cinema',
     demo: 'Conteúdo demonstrativo',
     soon: 'em breve',
     slate: {
@@ -60,7 +62,7 @@ const dict = {
       play: 'Continuar',
       frame: 'Quadro',
       lens: 'Passe o cursor para ver a estrutura da cena',
-      empty: 'O showreel entra aqui. Adicione o link do vídeo em src/config/site.ts.',
+      empty: 'O showreel chega em breve.',
     },
     home: {
       statement: 'Transformo roteiros, briefings e referências em cenas com linguagem de cinema.',
@@ -171,9 +173,11 @@ const dict = {
     nav: { portfolio: 'Work', experiments: 'Experiments', about: 'About', contact: 'Contact' },
     menu: 'Menu',
     close: 'Close',
-    tv: { home: 'Home', sound: 'TV sound', channel: 'Channel', next: 'Next channel', power: 'Turn the TV on or off' },
+    tv: { home: 'Home', sound: 'TV sound' },
     skip: 'Skip to content',
     description: 'Dimitri Lyra, Generative AI Artist from Rio de Janeiro. AI imagery and video for advertising and film.',
+    role: 'Generative AI Artist',
+    tagline: 'Gen AI Artist',
     focus: 'AI Imagery & Video for Advertising and Film',
     demo: 'Demo content',
     soon: 'coming soon',
@@ -199,7 +203,7 @@ const dict = {
       play: 'Play',
       frame: 'Frame',
       lens: 'Move your cursor to see the structure of the scene',
-      empty: 'The showreel goes here. Add the video link in src/config/site.ts.',
+      empty: 'The showreel is coming soon.',
     },
     home: {
       statement: 'I turn scripts, briefs and references into scenes that speak the language of cinema.',
@@ -251,7 +255,7 @@ const dict = {
     },
     experiments: {
       title: 'Experiments',
-      intro: 'A contact sheet: tests in light, continuity, motion and error. What has not become a job yet.',
+      intro: 'A contact sheet: tests in light, continuity, motion and error. What has not turned into a project yet.',
     },
     about: {
       title: 'About',
@@ -290,7 +294,7 @@ const dict = {
       need: 'I need',
       types: ['an advertising film', 'campaign imagery', 'scenes for a production', 'a creative partnership', 'something else'],
       when: 'for',
-      deadlines: ['this month', 'the next 3 months', 'later on', 'a date to be agreed'],
+      deadlines: ['this month', 'the next 3 months', 'a later date', 'a date to be decided'],
       scene: 'The scene I have in mind:',
       scenePh: 'Describe it in a few lines…',
       whatsapp: 'Send via WhatsApp',
@@ -304,7 +308,7 @@ const dict = {
       pending: 'Sending channels are not set up yet. You can already copy the brief.',
     },
     footer: { cta: 'Got a scene to create?', talk: 'Let’s talk', based: 'Rio de Janeiro, Brazil' },
-    notFound: { title: 'Cut scene', text: 'This page does not exist or has moved.', back: 'Back to home' },
+    notFound: { title: 'Scene cut', text: 'This page does not exist or has moved.', back: 'Back to home' },
   },
 } as const;
 

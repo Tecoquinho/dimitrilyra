@@ -3,13 +3,16 @@ import Base from '../layouts/Base.astro';
 import { t, route } from '../i18n/ui';
 
 const ui = t('pt').notFound;
+const en = t('en').notFound;
 ---
 
 <Base lang="pt" page="home" title={ui.title}>
   <section class="page-head wrap lost">
     <p class="mono">404</p>
     <h1 class="display">{ui.title}</h1>
-    <p class="serif">{ui.text} / {t('en').notFound.text}</p>
+    <p class="serif">{ui.text}</p>
+    <p class="serif" lang="en">{en.text}</p>
     <a class="btn" href={route('pt', 'home')}>{ui.back}</a>
+    <a class="btn" href={route('en', 'home')} lang="en">{en.back}</a>
   </section>
 </Base>

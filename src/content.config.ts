@@ -17,7 +17,7 @@ const projects = defineCollection({
       featured: z.boolean().default(false),
       draft: z.boolean().default(false),
       demo: z.boolean().default(false),
-      client: z.string().optional(),
+      client: z.union([z.string(), text]).optional(),
       format: z.string().default('16:9'),
       cover: image(),
       reference: image().optional(),
@@ -28,7 +28,7 @@ const projects = defineCollection({
       description: text,
       role: text,
       tools: z.array(z.string()).default([]),
-      credits: z.array(z.object({ role: text, name: z.string() })).default([]),
+      credits: z.array(z.object({ role: text, name: z.union([z.string(), text]) })).default([]),
     }),
 });
 

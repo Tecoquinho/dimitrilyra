@@ -554,19 +554,6 @@ function soundToggle(signal: AbortSignal) {
   );
 }
 
-function power(signal: AbortSignal) {
-  const button = $<HTMLButtonElement>('[data-power]');
-  if (!button) return;
-  const set = (on: boolean) => {
-    button.setAttribute('aria-pressed', String(on));
-    document.body.classList.toggle('tv-is-off', !on);
-    $$('.top, main, .foot').forEach((el) => (el.inert = !on));
-  };
-  set(true);
-  button.addEventListener('click', () => set(button.getAttribute('aria-pressed') !== 'true'), { signal });
-  $('[data-off]')!.addEventListener('click', () => set(true), { signal });
-}
-
 /*
  * Troca de canal: o chiado cobre a tela enquanto a próxima página entra.
  * A camada fica fora do <body>, que é substituído a cada navegação.
@@ -616,7 +603,7 @@ document.addEventListener('astro:page-load', () => {
   controller?.abort();
   controller = new AbortController();
   const { signal } = controller;
-  [header, soundToggle, power, intro, clapper, reel, processSection, portfolio, develop, compare, modal, brief].forEach((init) => init(signal));
+  [header, soundToggle, intro, clapper, reel, processSection, portfolio, develop, compare, modal, brief].forEach((init) => init(signal));
 });
 document.addEventListener('astro:page-load', zapTune);
 document.addEventListener('astro:before-swap', () => controller?.abort());
