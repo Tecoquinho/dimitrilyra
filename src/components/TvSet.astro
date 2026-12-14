@@ -1,0 +1,40 @@
+---
+// A TV antiga em volta do site: gabinete, vidro, painel com botões e as camadas de ruído.
+import { site } from '../config/site';
+import { t, route, pages, type Lang, type Page } from '../i18n/ui';
+
+const { lang, page } = Astro.props as { lang: Lang; page: Page };
+const ui = t(lang);
+const label = (p: Page) => (p === 'home' ? ui.tv.home : ui.nav[p]);
+const channel = pages.indexOf(page) + 1;
+const nextPage = pages[channel % pages.length]!;
+const next = `${ui.tv.next}: ${label(nextPage)}`;
+---
+
+<div class="tv-wood" aria-hidden="true"></div>
+<div class="tv-glass" aria-hidden="true"></div>
+<div class="tv-off" data-off aria-hidden="true"></div>
+<!-- grão e varredura; <i> é a interferência ocasional -->
+<div class="crt" aria-hidden="true"><i></i></div>
+
+<div class="tv-panel">
+  <span class="tv-grille" aria-hidden="true"></span>
+  <span class="tv-brand">{site.name}</span>
+  <span class="tv-controls">
+    <a class="tv-dial" href={route(lang, nextPage)} style={`--turn: ${(channel - 1) * 56 - 112}deg`} aria-label={next} title={next}>
+      <i aria-hidden="true"></i>
+    </a>
+    <span class="tv-readout mono" aria-hidden="true"><small>{ui.tv.channel}</small>{String(channel).padStart(2, '0')}</span>
+    <button type="button" class="tv-btn sound" data-sound aria-pressed="true" aria-label={ui.tv.sound} title={ui.tv.sound}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9.5h3.500L13 5v14l-5.500-4.500H4Z" />
+        <path class="waves" d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11" />
+        <path class="slash" d="m16.500 9.500 5 5m0-5-5 5" />
+      </svg>
+    </button>
+    <button type="button" class="tv-btn" data-power aria-pressed="true" aria-label={ui.tv.power} title={ui.tv.power}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7 6.500a8 8 0 1 0 10 0" /></svg>
+    </button>
+    <span class="tv-led" aria-hidden="true"></span>
+  </span>
+</div>

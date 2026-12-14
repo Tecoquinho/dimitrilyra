@@ -56,9 +56,13 @@ function header(signal: AbortSignal) {
 /** Estalo de claquete sintetizado (só toca em resposta a um clique). */
 let audio: AudioContext | undefined;
 
+const soundOn = () => localStorage.getItem('dl-sound') !== 'off';
+
 /** Chiado de TV fora do ar, sumindo quando o sinal "pega". */
-function hiss(seconds: number) {
+function hiss(seconds: number, volume = 0.16) {
+  if (!soundOn()) return;
   audio ??= new AudioContext();
+  void audio.resume();
   const length = Math.floor(audio.sampleRate * seconds);
   const buffer = audio.createBuffer(1, length, audio.sampleRate);
   const data = buffer.getChannelData(0);
@@ -71,8 +75,8 @@ function hiss(seconds: number) {
   filter.type = 'highpass';
   filter.frequency.value = 900;
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.16, now + 0.05);
-  gain.gain.setValueAtTime(0.16, now + seconds * 0.6);
+  gain.gain.exponentialRampToValueAtTime(volume, now + 0.05);
+  gain.gain.setValueAtTime(volume, now + seconds * 0.6);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
   source.connect(filter).connect(gain).connect(audio.destination);
   source.start(now);
@@ -107,6 +111,7 @@ function snow(canvas: HTMLCanvasElement) {
 }
 
 function clack() {
+  if (!soundOn()) return;
   audio ??= new AudioContext();
   const length = Math.floor(audio.sampleRate * 0.09);
   const buffer = audio.createBuffer(1, length, audio.sampleRate);
@@ -342,7 +347,9 @@ function processSection(signal: AbortSignal) {
         stage.load(root.dataset.src!).then((t) => (tex = t)).catch(() => root.classList.remove('live'));
       }
       const r = root.getBoundingClientRect();
-      const progress = Math.min(Math.max(-r.top / (r.height - window.innerHeight), 0), 1);
+      const stick = root.firstElementChild as HTMLElement;
+      const top = parseFloat(getComputedStyle(stick).top) || 0;
+      const progress = Math.min(Math.max((top - r.top) / (r.height - stick.offsetHeight), 0), 1);
       value += (progress - value) * (calm() ? 1 : 0.14);
       const s = Math.min(value / 0.9, 1) * 4;
       const active = Math.min(Math.floor(s), 3);
@@ -532,12 +539,84 @@ function brief(signal: AbortSignal) {
   );
 }
 
+function soundToggle(signal: AbortSignal) {
+  const button = $<HTMLButtonElement>('[data-sound]');
+  if (!button) return;
+  button.setAttribute('aria-pressed', String(soundOn()));
+  button.addEventListener(
+    'click',
+    () => {
+      localStorage.setItem('dl-sound', soundOn() ? 'off' : 'on');
+      button.setAttribute('aria-pressed', String(soundOn()));
+      hiss(0.25, 0.025);
+    },
+    { signal },
+  );
+}
+
+function power(signal: AbortSignal) {
+  const button = $<HTMLButtonElement>('[data-power]');
+  if (!button) return;
+  const set = (on: boolean) => {
+    button.setAttribute('aria-pressed', String(on));
+    document.body.classList.toggle('tv-is-off', !on);
+    $$('.top, main, .foot').forEach((el) => (el.inert = !on));
+  };
+  set(true);
+  button.addEventListener('click', () => set(button.getAttribute('aria-pressed') !== 'true'), { signal });
+  $('[data-off]')!.addEventListener('click', () => set(true), { signal });
+}
+
+/*
+ * Troca de canal: o chiado cobre a tela enquanto a próxima página entra.
+ * A camada fica fora do <body>, que é substituído a cada navegação.
+ */
+let zap: { el: HTMLElement; stop: () => void; timers: number[] } | undefined;
+
+function zapEnd() {
+  if (!zap) return;
+  zap.timers.forEach(clearTimeout);
+  zap.stop();
+  zap.el.remove();
+  zap = undefined;
+}
+
+function zapStart() {
+  zapEnd();
+  const el = document.createElement('div');
+  el.className = 'channel';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<canvas></canvas><span class="mono">CH --</span>';
+  document.documentElement.append(el);
+  // se a página não chegar, a tela não fica presa no chiado
+  zap = { el, stop: snow($<HTMLCanvasElement>('canvas', el)!), timers: [window.setTimeout(zapEnd, 6000)] };
+  hiss(0.35, 0.025);
+}
+
+/** A página nova chegou: mostra o canal e deixa o sinal pegar. */
+function zapTune() {
+  if (!zap) return;
+  const { el, timers } = zap;
+  $('span', el)!.textContent = document.body.dataset.channel ?? '';
+  timers.push(window.setTimeout(() => el.classList.add('tuned'), 200), window.setTimeout(zapEnd, 1100));
+}
+
+document.addEventListener('astro:before-preparation', (event) => {
+  if (!document.body.classList.contains('tv') || calm()) return;
+  const load = event.loader;
+  event.loader = async () => {
+    zapStart();
+    await Promise.all([load(), new Promise((done) => setTimeout(done, 300))]);
+  };
+});
+
 let controller: AbortController | undefined;
 
 document.addEventListener('astro:page-load', () => {
   controller?.abort();
   controller = new AbortController();
   const { signal } = controller;
-  [header, intro, clapper, reel, processSection, portfolio, develop, compare, modal, brief].forEach((init) => init(signal));
+  [header, soundToggle, power, intro, clapper, reel, processSection, portfolio, develop, compare, modal, brief].forEach((init) => init(signal));
 });
+document.addEventListener('astro:page-load', zapTune);
 document.addEventListener('astro:before-swap', () => controller?.abort());
