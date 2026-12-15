@@ -2,26 +2,17 @@
   "name": "Dimitri Lyra",
   "demo": true,
   "tv": true,
-  "email": "",
-  "whatsapp": "",
+  "email": "dimitrirodriguesprofissional@gmail.com",
+  "whatsapp": "5522998971712",
   "social": {
-    "instagram": "",
-    "behance": "",
-    "vimeo": "",
-    "linkedin": ""
+    "instagram": "https://www.instagram.com/dimitrilyra.ai/",
+    "behance": "https://behance.net/dimitrilyra",
+    "vimeo": "https://vimeo.com/user266909529",
+    "linkedin": "https://www.linkedin.com/in/dimitri-lyra-rodrigues/"
   },
   "showreel": "",
-  "processWork": "mare-alta",
-  "tools": [
-    "Midjourney",
-    "Runway",
-    "Kling",
-    "Veo",
-    "ComfyUI",
-    "Magnific",
-    "After Effects",
-    "DaVinci Resolve"
-  ],
+  "processWork": "",
+  "tools": [],
   "categories": [
     {
       "id": "publicidade",
