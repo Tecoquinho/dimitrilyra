@@ -1,6 +1,5 @@
 // Aba "Ajustes": contatos, imagens, categorias e opções do site (src/data/config.json).
 import initial from '../../data/config.json';
-import { embedUrl } from '../../lib/video';
 import { $, act, CONFIG, h, imageFile, jsonFile, publish, raw, read, slugify, freeSlug, touch } from './core';
 import type { Change } from './github';
 import { usedCategories, workList } from './works';
@@ -29,7 +28,7 @@ export async function readConfig() {
 
 /** Preenche a tela. Chamar depois de carregar os trabalhos. */
 export function fillSettings() {
-  for (const name of ['name', 'email', 'whatsapp', 'showreel'] as const) field(name).value = config[name];
+  for (const name of ['name', 'email', 'whatsapp'] as const) field(name).value = config[name];
   for (const name of ['instagram', 'behance', 'vimeo', 'linkedin'] as const) field(name).value = config.social[name];
   field('tools').value = config.tools.join(', ');
   field('demo').checked = config.demo;
@@ -60,8 +59,6 @@ async function save(after: () => Promise<void>) {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('O e-mail parece incompleto.');
   const whatsapp = value('whatsapp').replace(/\D/g, '');
   if (whatsapp && whatsapp.length < 10) throw new Error('WhatsApp: informe país, DDD e número, ex.: 55 21 99999-9999.');
-  const showreel = value('showreel');
-  if (showreel && !embedUrl(showreel)) throw new Error('Showreel: cole o endereço de um vídeo do Vimeo ou do YouTube.');
 
   const ids = categories.tags();
   const list: typeof initial.categories = [];
@@ -87,7 +84,6 @@ async function save(after: () => Promise<void>) {
         vimeo: link('vimeo', 'https://vimeo.com/'),
         linkedin: link('linkedin', 'https://www.linkedin.com/in/'),
       },
-      showreel,
       processWork: value('processWork'),
       tools: value('tools').split(',').map((t) => t.trim()).filter(Boolean),
       categories: list,

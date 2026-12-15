@@ -1,4 +1,4 @@
-import { embedUrl } from '../lib/video';
+import { embedUrl, isVideoFile } from '../lib/video';
 import { createStage, type Tex } from './gl';
 
 type Frame = { src: string; small: string; title: string; scene: string; href: string };
@@ -458,9 +458,16 @@ function modal(signal: AbortSignal) {
     b.addEventListener(
       'click',
       () => {
-        const src = embedUrl(b.dataset.video ?? '');
-        const node = document.createElement(src ? 'iframe' : 'p');
-        if (node instanceof HTMLIFrameElement) {
+        const link = b.dataset.video ?? '';
+        const src = embedUrl(link);
+        const node = document.createElement(src ? 'iframe' : isVideoFile(link) ? 'video' : 'p');
+        if (node instanceof HTMLVideoElement) {
+          node.src = link;
+          node.controls = true;
+          node.autoplay = true;
+          node.playsInline = true;
+          node.title = 'Showreel';
+        } else if (node instanceof HTMLIFrameElement) {
           node.src = src;
           node.allow = 'autoplay; fullscreen; picture-in-picture';
           node.title = 'Showreel';

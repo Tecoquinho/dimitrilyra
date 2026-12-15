@@ -8,11 +8,11 @@ import { asset, route } from '../i18n/ui';
 // Endereço do servidor do painel (Cloudflare), definido na publicação. Sem ele, o painel pede o código do GitHub.
 const server = (import.meta.env.PUBLIC_PAINEL_URL ?? '').replace(/\/$/, '');
 // só carrega código do próprio site e só conversa com o servidor do painel (ou com o GitHub)
-const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://raw.githubusercontent.com; frame-src 'self'; connect-src ${server || "'none'"}; base-uri 'none'; form-action 'none'`;
+const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://raw.githubusercontent.com; media-src 'self' blob: https://raw.githubusercontent.com; frame-src 'self'; connect-src ${server || "'none'"}; base-uri 'none'; form-action 'none'`;
 
 const tabs = [
   ['works', 'Trabalhos'],
-  ['experiments', 'Experimentos'],
+  ['showreel', 'Showreel'],
   ['texts', 'Textos do site'],
   ['settings', 'Ajustes'],
 ];
@@ -96,6 +96,19 @@ const tabs = [
             </div>
             <label>Link do vídeo (Vimeo ou YouTube) <input name="video" type="url" placeholder="https://vimeo.com/…" /></label>
             <p class="hint" data-video-hint></p>
+            <div class="drop">
+              <label>Ou envie o arquivo do vídeo (.mp4 ou .mov, até 25 MB) <input type="file" name="videoFile" accept=".mp4,.m4v,.mov,.webm,video/mp4,video/quicktime,video/webm" /></label>
+              <p class="hint" data-video-file-hint></p>
+              <label class="check" data-only="video" hidden><input type="checkbox" name="removeVideo" /> Tirar o vídeo atual</label>
+              <details>
+                <summary>Qual formato escolher?</summary>
+                <p class="hint">
+                  <b>MP4 (H.264)</b> toca em qualquer aparelho. <b>.mov</b> só toca se for H.264, e <b>ProRes</b> não toca no
+                  navegador. O limite é 25 MB. Para ProRes ou arquivos maiores, exporte um MP4 mais leve (1080p, 8 a 12 Mbps)
+                  ou suba o original no Vimeo e cole o link acima.
+                </p>
+              </details>
+            </div>
           </fieldset>
 
           <fieldset class="block">
@@ -167,36 +180,35 @@ const tabs = [
         </div>
       </section>
 
-      <!-- experimentos -->
-      <section data-view="experiments" hidden>
-        <div class="head">
-          <h1>Experimentos</h1>
-          <button type="button" class="primary" data-new-experiment>+ Novo experimento</button>
-        </div>
-        <ul class="list" data-experiments></ul>
-      </section>
-
-      <section data-view="experiment" hidden>
-        <h1 data-experiment-title></h1>
-        <form data-experiment novalidate>
-          <label>Título * <input name="title" /></label>
-          <div class="drop" data-pick="experiment">
-            <label>Imagem * (arraste para cá ou escolha) <input type="file" accept="image/*" /></label>
-            <img class="preview" alt="Imagem" hidden />
-          </div>
-          <label>Uma frase sobre o teste * <textarea name="note" rows="3"></textarea></label>
-          <label>Mês <input name="date" type="month" /></label>
-          <label class="check"><input type="checkbox" name="top" /> Colocar em primeiro lugar</label>
-          <label class="check"><input type="checkbox" name="draft" /> Esconder do site por enquanto</label>
-          <details>
-            <summary>Versão em inglês</summary>
-            <label>Title <input name="title_en" lang="en" /></label>
-            <label>Note <textarea name="note_en" rows="3" lang="en"></textarea></label>
-          </details>
-          <div class="savebar">
-            <button class="primary">Salvar e publicar</button>
-            <button type="button" data-cancel-experiment>Cancelar</button>
-          </div>
+      <!-- showreel -->
+      <section data-view="showreel" hidden>
+        <h1>Showreel</h1>
+        <p class="hint">O vídeo que abre pelo botão "Assistir ao showreel", na página inicial.</p>
+        <form data-showreel novalidate>
+          <fieldset class="block">
+            <legend>No site agora</legend>
+            <video class="preview wide" data-showreel-now controls preload="metadata" hidden></video>
+            <p class="hint" data-showreel-state></p>
+          </fieldset>
+          <fieldset class="block">
+            <legend>Trocar o showreel</legend>
+            <div class="drop">
+              <label>Enviar o arquivo (.mp4 ou .mov, até 25 MB) <input type="file" name="file" accept=".mp4,.m4v,.mov,.webm,video/mp4,video/quicktime,video/webm" /></label>
+              <p class="hint" data-showreel-file-hint></p>
+              <video class="preview wide" data-showreel-new controls preload="metadata" hidden></video>
+            </div>
+            <label>Ou o link do Vimeo ou do YouTube <input name="link" type="url" placeholder="https://vimeo.com/…" /></label>
+            <label class="check"><input type="checkbox" name="remove" /> Tirar o showreel do site</label>
+            <details>
+              <summary>Qual formato escolher?</summary>
+              <p class="hint">
+                <b>MP4 (H.264)</b> toca em qualquer aparelho e é o ideal. <b>.mov</b> só toca se for H.264, e
+                <b>ProRes</b> não toca no navegador. O limite aqui é 25 MB. Para um arquivo ProRes ou maior que isso,
+                exporte um MP4 mais leve (1080p, 8 a 12 Mbps), ou suba o original no Vimeo e cole o link acima.
+              </p>
+            </details>
+          </fieldset>
+          <div class="savebar"><button class="primary">Salvar e publicar o showreel</button></div>
         </form>
       </section>
 
@@ -226,9 +238,8 @@ const tabs = [
           </fieldset>
 
           <fieldset class="block">
-            <legend>Nome, showreel e ferramentas</legend>
+            <legend>Nome e ferramentas</legend>
             <label>Seu nome, como aparece no site <input name="name" /></label>
-            <label>Link do showreel (Vimeo ou YouTube) <input name="showreel" type="url" /></label>
             <label>Ferramentas que você usa, separadas por vírgula <textarea name="tools" rows="2"></textarea></label>
           </fieldset>
 

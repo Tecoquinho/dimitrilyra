@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { t, tx, route, type Lang, type Text } from '../i18n/ui';
+import { asset, t, tx, route, type Lang, type Text } from '../i18n/ui';
 import { getProjects, imageUrl } from '../lib/content';
 
 const { lang, slug } = Astro.props as { lang: Lang; slug: string };
@@ -62,7 +62,7 @@ const meta = [
   {data.video && (
     <section class="wrap block">
       <h2 class="label mono">{ui.project.video}</h2>
-      <button type="button" class="facade" data-video={data.video}>
+      <button type="button" class="facade" data-video={data.video.startsWith('/') ? asset(data.video) : data.video}>
         <Image src={data.cover} alt="" widths={[640, 1200]} sizes="100vw" />
         <span>▶ {ui.project.playVideo}</span>
       </button>

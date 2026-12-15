@@ -60,7 +60,7 @@ export function show(view: string) {
   const out = view === 'login';
   $('[data-logout]').hidden = out;
   $('[data-tabs]').hidden = out;
-  const tab = view === 'preview' || view === 'work' ? 'works' : view === 'experiment' ? 'experiments' : view;
+  const tab = view === 'preview' || view === 'work' ? 'works' : view;
   $$('[data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === tab)));
   document.body.classList.toggle('previewing', view === 'preview');
   window.scrollTo(0, 0);
@@ -137,6 +137,9 @@ const toBase64 = (blob: Blob) =>
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });
+
+/** Um arquivo qualquer (vídeo, por exemplo) a gravar, sem mexer no conteúdo. */
+export const binaryFile = async (path: string, blob: Blob): Promise<Change> => ({ path, content: await toBase64(blob) });
 
 /** Um arquivo de texto a gravar. */
 export const textFile = async (path: string, text: string): Promise<Change> => ({ path, content: await toBase64(new Blob([text])) });

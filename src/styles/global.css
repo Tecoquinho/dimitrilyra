@@ -335,6 +335,7 @@ button:disabled { cursor: not-allowed; opacity: 0.4; }
 .modal-stage { display: grid; place-items: center; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .modal-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .modal-stage iframe { width: min(100%, 140dvh); aspect-ratio: 16 / 9; border: 0; }
+.modal-stage video { max-width: 100%; max-height: 100%; background: #000; }
 .modal-stage p { font-size: 1.6rem; max-width: 28ch; text-align: center; }
 .modal-nav { display: flex; justify-content: space-between; align-items: center; }
 .modal-nav button { min-height: 2.75rem; }

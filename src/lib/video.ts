@@ -6,3 +6,6 @@ export function embedUrl(url: string) {
   if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0`;
   return '';
 }
+
+/** Arquivo de vídeo que toca direto no navegador (enviado pelo painel ou um link direto). */
+export const isVideoFile = (url: string) => /\.(mp4|m4v|mov|webm)(\?|#|$)/i.test(url);

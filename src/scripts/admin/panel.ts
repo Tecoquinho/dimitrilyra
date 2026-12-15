@@ -1,6 +1,6 @@
 // Painel: entrada, abas e carga. Cada aba tem o seu arquivo.
 import { $, $$, act, connect, discard, onUnauthorized, refresh, say, server, show, state, stopWatching, api } from './core';
-import { initExperiments, loadExperiments } from './experiments';
+import { fillShowreel, initShowreel } from './showreel';
 import { fillSettings, initSettings, readConfig } from './settings';
 import { initTexts, loadTexts } from './texts';
 import { initWorks, loadWorks } from './works';
@@ -25,8 +25,9 @@ async function serverLogin(password: string) {
 async function load() {
   await refresh();
   await readConfig();
-  await Promise.all([loadWorks(), loadExperiments(), loadTexts()]);
+  await Promise.all([loadWorks(), loadTexts()]);
   fillSettings();
+  fillShowreel();
 }
 
 async function enter(token: string) {
@@ -50,7 +51,7 @@ function leave() {
 
 onUnauthorized(leave);
 initWorks(load);
-initExperiments(load);
+initShowreel(load);
 initTexts(load);
 initSettings(load);
 

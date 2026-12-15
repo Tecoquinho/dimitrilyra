@@ -13,8 +13,8 @@ export const site = {
   url: (import.meta.env.SITE ?? '').replace(/\/$/, ''),
 
   showreel: {
-    /** Link do Vimeo ou YouTube, aberto pelo botão "Assistir ao showreel". */
-    video: data.showreel,
+    /** Link do Vimeo ou YouTube, ou arquivo em /videos/ enviado pelo painel, aberto pelo botão "Assistir ao showreel". */
+    video: data.showreel.startsWith('/') ? import.meta.env.BASE_URL.replace(/\/$/, '') + data.showreel : data.showreel,
     /** Opcional: loop curto sem som na capa, ex.: '/videos/reel.mp4' (arquivo em public/videos). */
     loop: '',
   },

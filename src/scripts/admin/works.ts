@@ -2,11 +2,12 @@
 import { embedUrl } from '../../lib/video';
 import { config } from './settings';
 import {
-  $, $$, act, both, button, clean, discard, en, filesIn, folder, freeSlug, h, imageFile, markdownFile, pt, publish, raw, say, show, state, touch,
+  $, $$, act, both, button, clean, discard, en, filesIn, folder, freeSlug, h, imageFile, markdownFile, pt, publish, raw, say, show, snapshot, state, touch,
   type Item, type Text,
 } from './core';
 import type { Change } from './github';
 import { fill, type Sample } from './preview';
+import { checkVideoFile, repoPath, videoChange } from './video';
 import { galleryPicker, imagePicker, rows } from './widgets';
 
 type Credit = { role: Text; name: string | Text };
@@ -17,6 +18,7 @@ let works: Item[] = [];
 let editing: Item | undefined;
 let order: string[] = []; // ordem escolhida na lista e ainda não salva
 let reload: () => Promise<void>;
+let storedVideo = ''; // vídeo do trabalho em edição, quando é um arquivo do site
 
 const form = $<HTMLFormElement>('[data-work]');
 const field = <T extends Element = HTMLInputElement>(name: string) => form.elements.namedItem(name) as unknown as T;
@@ -135,6 +137,8 @@ function options(name: string, list: [string, string][], selected: string) {
   select.value = selected || list[0]![0];
 }
 
+const videoFile = () => field('videoFile').files?.[0];
+
 function videoHint() {
   const hint = $('[data-video-hint]');
   const url = value('video');
@@ -160,7 +164,10 @@ function open(work?: Item) {
   options('category', config.categories.map((c) => [c.id, c.pt]), data.category ?? '');
   options('format', ['16:9', '9:16', '1:1', '4:5', '2.39:1'].map((f) => [f, f]), data.format ?? '16:9');
   field('year').value = String(data.year ?? new Date().getFullYear());
-  field('video').value = data.video ?? '';
+  storedVideo = repoPath(String(data.video ?? '')) ? String(data.video) : '';
+  field('video').value = storedVideo ? '' : (data.video ?? '');
+  $('[data-video-file-hint]').textContent = storedVideo ? 'Este trabalho já tem um arquivo de vídeo. Escolha outro para trocar.' : '';
+  $('[data-only="video"]').hidden = !storedVideo;
   videoHint();
   drawTools(data.tools ?? []);
 
@@ -185,7 +192,7 @@ function open(work?: Item) {
 }
 
 /** Os dados do trabalho a partir do formulário; as imagens entram como forem informadas. */
-function compose(slug: string, coverPath: string, referencePath: string | undefined, images: string[]) {
+function compose(slug: string, coverPath: string, referencePath: string | undefined, images: string[], videoPath: string) {
   const old = editing?.data ?? {};
   const tags = credits.tags();
   const list: Credit[] = [];
@@ -213,7 +220,7 @@ function compose(slug: string, coverPath: string, referencePath: string | undefi
     cover: coverPath,
     reference: referencePath,
     gallery: images,
-    video: value('video') || undefined,
+    video: videoPath || undefined,
     scene: both(value('scene'), value('scene_en')),
     line: both(value('line') || title, value('line_en') || (value('line') ? '' : value('title_en'))),
     description: both(value('description'), value('description_en')),
@@ -224,7 +231,7 @@ function compose(slug: string, coverPath: string, referencePath: string | undefi
 }
 
 function checkVideo() {
-  if (value('video') && !embedUrl(value('video'))) {
+  if (!videoFile() && value('video') && !embedUrl(value('video'))) {
     throw new Error('Não reconheci o link do vídeo. Cole o endereço de um vídeo do Vimeo ou do YouTube.');
   }
 }
@@ -254,7 +261,21 @@ async function build(): Promise<{ title: string; changes: Change[] }> {
   for (const [i, shot] of gallery.shots().entries()) {
     images.push(shot.upload ? await add(shot.upload, `imagem-${stamp}-${i + 1}.jpg`) : shot.stored!);
   }
-  const data = compose(slug, coverPath, referencePath, images);
+
+  let videoPath = value('video');
+  const sent = videoFile();
+  if (sent) {
+    await checkVideoFile(sent);
+    const stored = await videoChange(`${slug}-${stamp}`, sent);
+    changes.push(stored.change);
+    videoPath = stored.path;
+  } else if (!videoPath && storedVideo && !field('removeVideo').checked) {
+    videoPath = storedVideo;
+  }
+  const oldFile = repoPath(storedVideo);
+  if (oldFile && storedVideo !== videoPath && snapshot.files.has(oldFile)) changes.push({ path: oldFile });
+
+  const data = compose(slug, coverPath, referencePath, images, videoPath);
 
   // apaga as imagens que o trabalho deixou de usar
   const used = new Set([coverPath, referencePath, ...images].map(clean));
@@ -296,11 +317,12 @@ function openPreview() {
   if (!frame.contentDocument?.querySelector('[data-p="cover"]')) throw new Error('A prévia ainda está carregando. Tente de novo em um instante.');
 
   const keep = field('removeReference').checked && !reference.file() ? undefined : reference.url() || undefined;
-  const data = compose(editing?.slug ?? freeSlug(value('title'), works.map((w) => w.slug)), cover.url(), keep, gallery.shots().map((s) => s.url));
+  const hasVideo = Boolean(videoFile()) || Boolean(value('video')) || (Boolean(storedVideo) && !field('removeVideo').checked);
+  const data = compose(editing?.slug ?? freeSlug(value('title'), works.map((w) => w.slug)), cover.url(), keep, gallery.shots().map((s) => s.url), hasVideo ? value('video') || 'arquivo' : '');
   sample = { ...data, categoryName: category(data.category) };
 
   const video = $<HTMLAnchorElement>('[data-test-video]');
-  video.hidden = !value('video');
+  video.hidden = !value('video') || Boolean(videoFile());
   video.href = value('video') || '#';
   say('');
   show('preview');
@@ -332,6 +354,22 @@ export function initWorks(after: () => Promise<void>) {
   });
   form.addEventListener('input', touch);
   field('video').addEventListener('input', videoHint);
+  field('videoFile').addEventListener('change', () => {
+    const chosen = videoFile();
+    const note = $('[data-video-file-hint]');
+    note.textContent = '';
+    if (!chosen) return;
+    void act(async () => {
+      try {
+        await checkVideoFile(chosen);
+      } catch (error) {
+        field('videoFile').value = '';
+        throw error;
+      }
+      say('');
+      note.textContent = `${chosen.name}: pronto para enviar ✓ (substitui o link e o arquivo atual)`;
+    });
+  });
 
   $('[data-new-work]').addEventListener('click', () => discard() && open());
   $('[data-save-order]').addEventListener('click', saveOrder);
