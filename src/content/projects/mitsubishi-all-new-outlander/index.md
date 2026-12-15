@@ -2,7 +2,7 @@
 title:
   pt: "Mitsubishi - All New Outlander"
 category: "publicidade"
-year: 2026
+year: 2025
 order: 98
 featured: true
 draft: false
