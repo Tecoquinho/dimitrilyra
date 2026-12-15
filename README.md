@@ -51,45 +51,9 @@ A seção "Do roteiro ao quadro" usa a capa do projeto escolhido em **Ajustes** 
 
 **Vídeos:** hospede no Vimeo ou YouTube e cole o link. Para um loop mudo na capa, coloque um MP4 curto e leve em `public/videos/` e informe em `showreel.loop`.
 
-## Publicar no GitHub Pages
+## Publicar
 
-A publicação é automática (`.github/workflows/deploy.yml`): cada envio para a branch `main` atualiza o site.
-
-1. Crie um repositório no GitHub. No plano gratuito ele precisa ser **público**.
-2. No repositório, abra **Settings › Pages** e em **Source** escolha **GitHub Actions**.
-3. Nesta pasta, envie o código (troque `SEU-USUARIO` e `SEU-REPOSITORIO`):
-
-```powershell
-git init -b main
-```
-
-```powershell
-git add .
-```
-
-```powershell
-git commit -m "Primeira versao do site"
-```
-
-```powershell
-git remote add origin https://github.com/SEU-USUARIO/SEU-REPOSITORIO.git
-```
-
-```powershell
-git push -u origin main
-```
-
-4. Acompanhe na aba **Actions**. O endereço será `https://SEU-USUARIO.github.io/SEU-REPOSITORIO/`. Se o repositório se chamar `SEU-USUARIO.github.io`, o site fica na raiz.
-
-Para atualizar depois:
-
-```powershell
-git add .; git commit -m "Novo projeto"; git push
-```
-
-**Domínio próprio:** registre o domínio, configure em **Settings › Pages › Custom domain** (o GitHub mostra os registros de DNS) e rode a publicação de novo na aba Actions.
-
-**Limites do GitHub Pages:** site de até 1 GB e cerca de 100 GB de tráfego por mês, por isso os vídeos ficam no Vimeo ou YouTube. O serviço não permite usar o Pages como loja ou plataforma comercial; um portfólio com contato não é esse caso. Detalhes em [limites do GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+O site fica na Vercel (https://dimitrilyra.vercel.app): cada envio para a branch `main` publica de novo, sozinho. Veja a seção "Site na Vercel e painel com senha na Cloudflare" abaixo.
 
 ## Painel do site
 
@@ -104,28 +68,9 @@ Endereço: https://tecoquinho.github.io/dimitrilyra/admin/
 
 Cada gravação vira um commit na `main`, e o site se atualiza sozinho em cerca de 2 minutos.
 
-### Criar o código de acesso (uma vez, na conta dona do repositório)
+### Entrar
 
-1. Abra https://github.com/settings/personal-access-tokens/new
-2. Dê um nome (por exemplo, `painel-dimitri`) e escolha a validade.
-3. Em **Repository access**, marque **Only select repositories** e escolha só `dimitrilyra`.
-4. Em **Permissions → Repository permissions → Contents**, escolha **Read and write**.
-5. Gere o código, copie e envie ao Dimitri por uma conversa privada.
-
-Quem tiver o código consegue alterar os arquivos do site. Para cancelar o acesso, apague o código na mesma tela do GitHub.
-Quando vencer, crie outro.
-
-### Entrar com senha
-
-Depois de entrar com o código, abra **Ajustes › Senha do painel**, clique em **Gerar senha**, anote a senha num lugar seguro e salve.
-Dali em diante o painel pede só a senha.
-
-A senha protege o código cifrando-o dentro do site (`src/data/access.json`). O repositório é público, então qualquer pessoa pode
-baixar esse arquivo e testar senhas sem limite. Por isso o painel só aceita senhas longas (5 palavras diferentes) e sugere uma sorteada.
-
-- Se a senha vazar, trocá-la **não basta**: a versão antiga continua no histórico do GitHub. Apague o código em
-  https://github.com/settings/personal-access-tokens, crie outro e salve a senha de novo.
-- Quando o código vencer, o painel avisa. Crie outro, entre com ele e salve a senha de novo.
+O Dimitri entra só com a senha. O código do GitHub fica guardado como segredo na Cloudflare, e o navegador nunca o vê. Como criar o código e trocar a senha: seção "Site na Vercel e painel com senha na Cloudflare".
 
 ### Usar
 
@@ -186,6 +131,6 @@ Para limitar tentativas de senha, crie na Cloudflare um *Rate Limiting* com o no
 - Código do GitHub venceu: o painel avisa. Crie outro (passo 2) e troque o segredo `GITHUB_TOKEN`.
 - Trocar `SESSION_SECRET` desconecta quem estiver logado (as sessões duram 14 dias).
 - O servidor só repassa ao GitHub o que o painel usa e só no repositório do site; o resto é recusado.
-- Sem `PUBLIC_PAINEL_URL`, o painel volta ao modo antigo, com código do GitHub (é o que o GitHub Pages usa).
-- Depois de tudo funcionando, desligue o GitHub Pages (**Settings › Pages**) e apague `.github/workflows/deploy.yml`.
+- Sem `PUBLIC_PAINEL_URL` na Vercel, o painel não entra: ele precisa do servidor da Cloudflare.
+- O GitHub Pages foi desligado e a publicação antiga (`deploy.yml`) removida.
 

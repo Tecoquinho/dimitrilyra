@@ -1,0 +1,8 @@
+# Servidor do painel. Publicar com:  cd cloudflare && npx wrangler deploy
+name = "painel-dimitri"
+main = "painel.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+REPO = "Tecoquinho/dimitrilyra"
+ALLOWED_ORIGIN = "https://dimitrilyra.vercel.app"

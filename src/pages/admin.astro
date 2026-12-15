@@ -8,7 +8,7 @@ import { asset, route } from '../i18n/ui';
 // Endereço do servidor do painel (Cloudflare), definido na publicação. Sem ele, o painel pede o código do GitHub.
 const server = (import.meta.env.PUBLIC_PAINEL_URL ?? '').replace(/\/$/, '');
 // só carrega código do próprio site e só conversa com o servidor do painel (ou com o GitHub)
-const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://raw.githubusercontent.com; frame-src 'self'; connect-src ${server || 'https://api.github.com'}; base-uri 'none'; form-action 'none'`;
+const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://raw.githubusercontent.com; frame-src 'self'; connect-src ${server || "'none'"}; base-uri 'none'; form-action 'none'`;
 
 const tabs = [
   ['works', 'Trabalhos'],
@@ -46,22 +46,11 @@ const tabs = [
 
       <section data-view="login">
         <h1>Entrar</h1>
-        <form data-login-password hidden>
+        <form data-login-password>
           <input type="text" name="username" value="painel" autocomplete="username" hidden />
           <label>Senha <input type="password" name="password" required autocomplete="current-password" spellcheck="false" autocapitalize="off" /></label>
           <label class="check"><input type="checkbox" name="remember" /> Lembrar neste computador (só marque se ele for seu)</label>
-          <div class="actions">
-            <button class="primary">Entrar</button>
-            <button type="button" data-use-code>Entrar com o código de acesso</button>
-          </div>
-        </form>
-        <form data-login hidden>
-          <label>Código de acesso (token do GitHub) <input type="password" name="token" required autocomplete="off" spellcheck="false" /></label>
-          <label class="check"><input type="checkbox" name="remember" /> Lembrar neste computador (só marque se ele for seu)</label>
-          <div class="actions">
-            <button class="primary">Entrar</button>
-            <button type="button" data-use-password hidden>Entrar com a senha</button>
-          </div>
+          <div class="actions"><button class="primary">Entrar</button></div>
         </form>
       </section>
 
@@ -266,27 +255,6 @@ const tabs = [
           </fieldset>
 
           <div class="savebar"><button class="primary">Salvar e publicar os ajustes</button></div>
-        </form>
-
-        <form data-access novalidate>
-          <fieldset class="block">
-            <legend>Senha do painel</legend>
-            <p class="hint">
-              Com a senha, dá para entrar sem o código de acesso. Ela protege o código dentro do próprio site, que é
-              público: por isso precisa ser longa. Se a senha vazar, trocar não basta: é preciso apagar o código no
-              GitHub e criar outro.
-            </p>
-            <p class="hint" data-access-state></p>
-            <label>Nova senha <input name="password" autocomplete="off" spellcheck="false" autocapitalize="off" /></label>
-            <div class="actions">
-              <button type="button" data-suggest>Gerar senha</button>
-            </div>
-            <label class="check"><input type="checkbox" name="noted" /> Já anotei a senha num lugar seguro</label>
-            <div class="actions">
-              <button class="primary">Salvar a senha</button>
-              <button type="button" class="danger" data-remove-password hidden>Tirar a senha</button>
-            </div>
-          </fieldset>
         </form>
       </section>
     </main>
