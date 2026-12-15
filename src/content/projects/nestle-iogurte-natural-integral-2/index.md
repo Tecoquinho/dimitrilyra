@@ -2,7 +2,7 @@
 title:
   pt: "Nestlé - Iogurte Natural Integral"
 category: "publicidade"
-year: 2026
+year: 2025
 order: 96
 featured: true
 draft: false
@@ -30,7 +30,7 @@ role:
 tools: []
 credits:
   - role:
-      pt: "Direção e IA generativa"
+      pt: "IA generativa"
       en: "Direction and generative AI"
     name: "Dimitri Lyra"
 ---
