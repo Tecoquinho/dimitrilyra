@@ -2,7 +2,7 @@
 // src/data/access.json. O arquivo é público: quem o baixar pode testar senhas sem limite, por isso
 // só aceitamos senhas longas. Para cancelar um acesso de verdade, apague o código no GitHub.
 import bundled from '../../data/access.json';
-import { $, act, api, currentToken, jsonFile, publish, read, repo, say, touch } from './core';
+import { $, act, api, currentToken, jsonFile, publish, read, repo, say, server, touch } from './core';
 import { WORDS } from './words';
 
 const PATH = 'src/data/access.json';
@@ -69,6 +69,8 @@ function suggest() {
 }
 
 export async function fillAccess() {
+  form.hidden = Boolean(server); // com servidor, a senha mora na Cloudflare
+  if (server) return;
   const on = Boolean(sealed(JSON.parse((await read(PATH)) ?? '{}')));
   form.reset();
   $('[data-access-state]').textContent = on

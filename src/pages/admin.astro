@@ -5,9 +5,10 @@ import '../styles/admin.css';
 import { site } from '../config/site';
 import { asset, route } from '../i18n/ui';
 
-// só carrega código do próprio site e só conversa com o GitHub
-const csp =
-  "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://raw.githubusercontent.com; frame-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'";
+// Endereço do servidor do painel (Cloudflare), definido na publicação. Sem ele, o painel pede o código do GitHub.
+const server = (import.meta.env.PUBLIC_PAINEL_URL ?? '').replace(/\/$/, '');
+// só carrega código do próprio site e só conversa com o servidor do painel (ou com o GitHub)
+const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://raw.githubusercontent.com; frame-src 'self'; connect-src ${server || 'https://api.github.com'}; base-uri 'none'; form-action 'none'`;
 
 const tabs = [
   ['works', 'Trabalhos'],
@@ -28,7 +29,7 @@ const tabs = [
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
     <title>Painel — {site.name}</title>
   </head>
-  <body data-repo={site.repo} data-site={route('pt', 'home')}>
+  <body data-repo={site.repo} data-site={route('pt', 'home')} data-server={server}>
     <header class="bar">
       <strong>Painel · {site.name}</strong>
       <div>

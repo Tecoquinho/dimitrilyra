@@ -7,6 +7,8 @@ export type Text = { pt: string; en?: string };
 export const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
 export const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
 export const repo = document.body.dataset.repo!;
+/** Endereço do servidor do painel (Cloudflare). Vazio = entra com o código do GitHub, sem servidor. */
+export const server = (document.body.dataset.server ?? '').replace(/\/$/, '');
 
 export const CONFIG = 'src/data/config.json';
 export const TEXTS = 'src/data/texts.json';
@@ -37,9 +39,9 @@ export function say(message: string, kind: 'info' | 'ok' | 'error' = 'info', lin
 }
 
 function explain(error: unknown) {
-  if (error instanceof TypeError) return 'Não consegui falar com o GitHub. Confira a internet e tente de novo.';
+  if (error instanceof TypeError) return `Não consegui falar com ${server ? 'o servidor do painel' : 'o GitHub'}. Confira a internet e tente de novo.`;
   if (!(error instanceof ApiError)) return (error as Error).message;
-  if (error.status === 401) return 'Código de acesso inválido ou vencido.';
+  if (error.status === 401) return server ? 'A sessão venceu. Entre de novo com a senha.' : 'Código de acesso inválido ou vencido.';
   if (error.status === 403) {
     if (/rate limit/i.test(error.message)) return 'O limite de uso do GitHub foi atingido. Espere alguns minutos e tente de novo.';
     return `O GitHub não deixou gravar com este código (${error.message}). Ele precisa ter sido criado na conta dona do site, com o repositório dimitrilyra escolhido e a permissão Contents: Read and write.`;
@@ -70,7 +72,7 @@ export let api: ReturnType<typeof github>;
 export let currentToken = '';
 export const connect = (token: string) => {
   currentToken = token;
-  api = github(token, repo);
+  api = github(token, repo, 'main', server ? `${server}/gh` : undefined);
 };
 
 /** A versão do repositório que está na tela: o commit e todos os arquivos. */
@@ -195,13 +197,20 @@ function follow(sha: string) {
   stopWatching();
   let tries = 0;
   watch = window.setInterval(async () => {
+    // a publicação pode ser vista de dois jeitos: pelo GitHub Actions ou pelo aviso que a Vercel deixa no commit
     const run = await api.run(sha).catch(() => undefined);
-    if (run?.status === 'completed') {
+    const check = await api.status(sha).catch(() => undefined);
+    const checked = check && check.statuses.length > 0 ? check.state : undefined;
+    const failed = (run?.status === 'completed' && !['success', 'cancelled'].includes(run.conclusion ?? '')) || checked === 'failure' || checked === 'error';
+    const done = (run?.status === 'completed' && run.conclusion === 'success') || checked === 'success';
+    if (done || failed) {
       stopWatching();
-      if (run.conclusion === 'success') say('Pronto, o site foi atualizado.', 'ok', document.body.dataset.site);
-      else if (run.conclusion !== 'cancelled') say('A atualização do site falhou. Avise quem cuida do site.', 'error');
+      if (done) say('Pronto, o site foi atualizado.', 'ok', document.body.dataset.site);
+      else say('A atualização do site falhou. Avise quem cuida do site.', 'error');
+    } else if (++tries >= 36) {
+      stopWatching();
+      say('Não consegui confirmar que o site foi atualizado. Confira em alguns minutos.', 'info', document.body.dataset.site);
     }
-    if (++tries >= 36) stopWatching();
   }, 10000);
 }
 

@@ -1,6 +1,6 @@
 // Painel: entrada, abas e carga. Cada aba tem o seu arquivo.
 import { currentSeal, fillAccess, initAccess, unseal } from './access';
-import { $, $$, act, connect, discard, onUnauthorized, refresh, say, show, state, stopWatching, api } from './core';
+import { $, $$, act, connect, discard, onUnauthorized, refresh, say, server, show, state, stopWatching, api } from './core';
 import { ApiError } from './github';
 import { initExperiments, loadExperiments } from './experiments';
 import { fillSettings, initSettings, readConfig } from './settings';
@@ -16,12 +16,26 @@ function loginWith(mode: 'code' | 'password') {
   codeForm.hidden = mode !== 'code';
   passwordForm.hidden = mode !== 'password';
   $('[data-use-password]').hidden = !hasPassword;
+  $('[data-use-code]').hidden = Boolean(server);
 }
 
-/** Sem senha criada, a entrada pede o código. */
+/** Com servidor, só senha. Sem ele, a senha só existe se alguém a criou; senão a entrada pede o código. */
 async function chooseLogin() {
-  hasPassword = Boolean(await currentSeal());
+  hasPassword = server ? true : Boolean(await currentSeal());
   loginWith(hasPassword ? 'password' : 'code');
+}
+
+/** Confere a senha no servidor e devolve a sessão; o código do GitHub fica lá. */
+async function serverLogin(password: string) {
+  const res = await fetch(`${server}/entrar`, {
+    method: 'POST',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(res.status === 401 ? 'Senha incorreta.' : (body.message ?? `O servidor do painel respondeu com erro (${res.status}).`));
+  return String(body.session);
 }
 
 /** Relê o repositório e atualiza todas as abas. */
@@ -80,6 +94,13 @@ passwordForm.addEventListener('submit', (e) => {
   const data = new FormData(passwordForm);
   void act(async () => {
     say('Conferindo a senha…');
+    if (server) {
+      const session = await serverLogin(String(data.get('password')));
+      await enter(session);
+      keep(data, session);
+      passwordForm.reset();
+      return;
+    }
     const box = await currentSeal();
     if (!box) throw new Error('A senha foi retirada. Entre com o código de acesso.');
     const token = await unseal(box, String(data.get('password')));

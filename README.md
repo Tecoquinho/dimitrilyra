@@ -144,3 +144,48 @@ O painel grava direto no GitHub. Rode `git pull` antes de editar qualquer arquiv
 
 A prévia (`src/pages/admin/previa.astro`) repete a marcação de `src/views/Project.astro` e `src/components/Card.astro`:
 ao mudar o desenho da página de um trabalho, atualize as duas.
+
+## Site na Vercel e painel com senha na Cloudflare
+
+Neste arranjo o site fica na Vercel, o código e os trabalhos continuam no GitHub, e um pequeno servidor gratuito da Cloudflare
+(`cloudflare/painel.js`) guarda o código do GitHub e confere a senha. O Dimitri entra só com a senha, e o navegador dele nunca vê o código.
+Cada gravação do painel vira um commit no GitHub, e a Vercel publica sozinha.
+
+> O plano gratuito da Vercel (Hobby) é só para uso não comercial. Se o site passar a captar clientes, confira os termos
+> em vercel.com/legal/terms. A Cloudflare Pages seria a alternativa gratuita sem essa regra.
+
+**1. Vercel.** Em https://vercel.com/new, entre com o GitHub, importe o repositório `dimitrilyra` e clique em **Deploy**
+(o Astro é reconhecido sozinho). Anote o endereço, por exemplo `https://dimitrilyra.vercel.app`. Em **Settings › Environment Variables**,
+crie `SITE_URL` com esse endereço, sem barra no fim.
+
+**2. Código do GitHub para o servidor.** Em https://github.com/settings/personal-access-tokens/new, na conta dona do repositório:
+só o repositório `dimitrilyra`; permissões **Contents: Read and write**, **Commit statuses: Read** e **Actions: Read**.
+Copie o código, mas só cole no passo 3.
+
+**3. Cloudflare.** Em https://dash.cloudflare.com, abra **Workers & Pages › Create › Create Worker**, dê o nome `painel-dimitri` e clique em **Deploy**.
+Depois **Edit code**, apague tudo, cole o conteúdo de `cloudflare/painel.js` e clique em **Deploy**. Em **Settings › Variables and Secrets**, crie:
+
+| Nome | Tipo | Valor |
+|---|---|---|
+| `REPO` | Text | `Tecoquinho/dimitrilyra` |
+| `ALLOWED_ORIGIN` | Text | o endereço da Vercel (vários endereços: separe por vírgula) |
+| `GITHUB_TOKEN` | Secret | o código do passo 2 |
+| `PANEL_PASSWORD` | Secret | a senha do Dimitri: uma frase de 5 ou 6 palavras sorteadas |
+| `SESSION_SECRET` | Secret | um texto aleatório de 30 letras ou mais |
+
+Clique em **Deploy** de novo e copie o endereço do Worker (algo como `https://painel-dimitri.SEU-USUARIO.workers.dev`).
+
+**4. Ligar os dois.** Na Vercel, em **Environment Variables**, crie `PUBLIC_PAINEL_URL` com o endereço do Worker (sem barra no fim)
+e, em **Deployments**, escolha **Redeploy**. Pronto: `/admin/` no endereço da Vercel pede só a senha.
+
+Para um domínio próprio, adicione-o na Vercel, inclua-o em `ALLOWED_ORIGIN` e use-o em `SITE_URL`.
+Para limitar tentativas de senha, crie na Cloudflare um *Rate Limiting* com o nome `LOGIN_LIMIT` (opcional).
+
+**Manutenção**
+- Senha vazou ou foi trocada de mãos: troque o segredo `PANEL_PASSWORD` na Cloudflare. Vale na hora, e nada fica no histórico do GitHub.
+- Código do GitHub venceu: o painel avisa. Crie outro (passo 2) e troque o segredo `GITHUB_TOKEN`.
+- Trocar `SESSION_SECRET` desconecta quem estiver logado (as sessões duram 14 dias).
+- O servidor só repassa ao GitHub o que o painel usa e só no repositório do site; o resto é recusado.
+- Sem `PUBLIC_PAINEL_URL`, o painel volta ao modo antigo, com código do GitHub (é o que o GitHub Pages usa).
+- Depois de tudo funcionando, desligue o GitHub Pages (**Settings › Pages**) e apague `.github/workflows/deploy.yml`.
+

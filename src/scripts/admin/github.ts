@@ -16,9 +16,9 @@ export type Entry = { path: string; sha: string; type: string };
 const decode = (base64: string) =>
   new TextDecoder().decode(Uint8Array.from(atob(base64.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
 
-export function github(token: string, repo: string, branch = 'main') {
+export function github(token: string, repo: string, branch = 'main', base = 'https://api.github.com') {
   async function call(path: string, method = 'GET', body?: unknown): Promise<any> {
-    const res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
+    const res = await fetch(`${base}/repos/${repo}${path}`, {
       method,
       cache: 'no-store',
       headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' },
@@ -58,6 +58,8 @@ export function github(token: string, repo: string, branch = 'main') {
         }
       }
     },
+    /** Situação das verificações externas de um commit (por exemplo, a publicação na Vercel). */
+    status: async (sha: string): Promise<{ state: string; statuses: unknown[] }> => call(`/commits/${sha}/status`),
     /** Situação da publicação disparada por um commit. */
     run: async (sha: string): Promise<{ status: string; conclusion: string | null } | undefined> =>
       (await call(`/actions/runs?head_sha=${sha}`)).workflow_runs[0],
