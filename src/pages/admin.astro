@@ -45,7 +45,9 @@ const tabs = [
       <p class="status" role="status" data-status></p>
 
       <section data-view="login">
+        <span class="brand" aria-hidden="true">{site.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
         <h1>Entrar</h1>
+        <p class="hint">Área de gestão do site. Use a senha que você recebeu.</p>
         <form data-login-password>
           <input type="text" name="username" value="painel" autocomplete="username" hidden />
           <label>Senha <input type="password" name="password" required autocomplete="current-password" spellcheck="false" autocapitalize="off" /></label>
