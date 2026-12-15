@@ -8,7 +8,7 @@ import { asset, route } from '../i18n/ui';
 // Endereço do servidor do painel (Cloudflare), definido na publicação. Sem ele, o painel pede o código do GitHub.
 const server = (import.meta.env.PUBLIC_PAINEL_URL ?? '').replace(/\/$/, '');
 // só carrega código do próprio site e só conversa com o servidor do painel (ou com o GitHub)
-const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://raw.githubusercontent.com; media-src 'self' blob: https://raw.githubusercontent.com; frame-src 'self'; connect-src ${server || "'none'"}; base-uri 'none'; form-action 'none'`;
+const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://raw.githubusercontent.com; media-src 'self' blob: https:; frame-src 'self'; connect-src ${server || "'none'"}; base-uri 'none'; form-action 'none'`;
 
 const tabs = [
   ['works', 'Trabalhos'],
@@ -104,8 +104,8 @@ const tabs = [
               <summary>Qual formato escolher?</summary>
               <p class="hint">
                 <b>MP4 (H.264)</b> toca em qualquer aparelho. <b>.mov</b> só toca se for H.264, e <b>ProRes</b> não toca no
-                navegador. O limite por arquivo é 25 MB. Para ProRes ou arquivos maiores, exporte um MP4 mais leve (1080p, 8 a
-                12 Mbps) ou suba o original no YouTube ou no Vimeo e cole o link.
+                navegador: exporte um MP4 antes. O limite por arquivo é 1 GB. Quanto mais pesado, mais lento para quem
+                assiste: para a web, 1080p entre 8 e 12 Mbps costuma ser o suficiente. Guarde o original à parte.
               </p>
             </details>
           </fieldset>
@@ -193,7 +193,7 @@ const tabs = [
           <fieldset class="block">
             <legend>Trocar o showreel</legend>
             <div class="drop">
-              <label>Enviar o arquivo (.mp4 ou .mov, até 25 MB) <input type="file" name="file" accept=".mp4,.m4v,.mov,.webm,video/mp4,video/quicktime,video/webm" /></label>
+              <label>Enviar o arquivo (.mp4 ou .mov, até 1 GB) <input type="file" name="file" accept=".mp4,.m4v,.mov,.webm,video/mp4,video/quicktime,video/webm" /></label>
               <p class="hint" data-showreel-file-hint></p>
               <video class="preview wide" data-showreel-new controls preload="metadata" hidden></video>
             </div>
@@ -203,8 +203,8 @@ const tabs = [
               <summary>Qual formato escolher?</summary>
               <p class="hint">
                 <b>MP4 (H.264)</b> toca em qualquer aparelho e é o ideal. <b>.mov</b> só toca se for H.264, e
-                <b>ProRes</b> não toca no navegador. O limite aqui é 25 MB. Para um arquivo ProRes ou maior que isso,
-                exporte um MP4 mais leve (1080p, 8 a 12 Mbps), ou suba o original no Vimeo e cole o link acima.
+                <b>ProRes</b> não toca no navegador: exporte um MP4 antes. O limite é 1 GB. Para a web, 1080p entre 8 e 12
+                Mbps costuma bastar, e o arquivo carrega mais rápido. Guarde o original à parte.
               </p>
             </details>
           </fieldset>

@@ -3,7 +3,7 @@ import { embedUrl } from '../../lib/video';
 import { $, act, CONFIG, jsonFile, publish, raw, say, snapshot, touch } from './core';
 import type { Change } from './github';
 import { config } from './settings';
-import { checkVideoFile, repoPath, videoChange } from './video';
+import { checkVideoFile, forgetVideos, isStoredVideo, repoPath, sendVideo } from './video';
 
 const form = $<HTMLFormElement>('[data-showreel]');
 const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
@@ -20,16 +20,18 @@ export function fillShowreel() {
   next.removeAttribute('src');
   const value = config.showreel;
   const local = repoPath(value);
-  now.hidden = !(local && snapshot.files.has(local));
-  if (!now.hidden) now.src = raw(local!);
+  const remote = !local && isStoredVideo(value);
+  const missing = Boolean(local) && !snapshot.files.has(local!);
+  now.hidden = !value || !(remote || (local && !missing));
+  if (!now.hidden) now.src = remote ? value : raw(local!);
   else now.removeAttribute('src');
   nowState.textContent = !value
     ? 'Ainda não há showreel: o botão mostra "em breve".'
-    : local
-      ? snapshot.files.has(local)
+    : missing
+      ? 'O arquivo não foi encontrado no site. Envie de novo.'
+      : local || remote
         ? 'Arquivo enviado pelo painel.'
-        : 'O arquivo não foi encontrado no site. Envie de novo.'
-      : `Link: ${value}`;
+        : `Link: ${value}`;
 }
 
 async function save(after: () => Promise<void>) {
@@ -40,9 +42,9 @@ async function save(after: () => Promise<void>) {
 
   if (file) {
     await checkVideoFile(file);
-    const sent = await videoChange(`showreel-${Date.now().toString(36)}`, file);
-    changes.push(sent.change);
-    value = sent.path;
+    const sent = await sendVideo(`showreel-${Date.now().toString(36)}`, file);
+    if (sent.change) changes.push(sent.change);
+    value = sent.url;
   } else if (link) {
     if (!embedUrl(link)) throw new Error('Não reconheci o link. Cole o endereço de um vídeo do Vimeo ou do YouTube.');
     value = link;
@@ -56,8 +58,12 @@ async function save(after: () => Promise<void>) {
   // apaga o arquivo antigo, para o repositório não crescer
   const old = repoPath(config.showreel);
   if (old && snapshot.files.has(old)) changes.push({ path: old });
+  const dropped = !old && isStoredVideo(config.showreel) ? [config.showreel] : [];
   changes.push(await jsonFile(CONFIG, { ...config, showreel: value }));
-  await publish('Painel: atualiza o showreel', changes, after);
+  await publish('Painel: atualiza o showreel', changes, async () => {
+    await forgetVideos(dropped);
+    await after();
+  });
 }
 
 export function initShowreel(after: () => Promise<void>) {

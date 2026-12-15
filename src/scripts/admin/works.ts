@@ -7,7 +7,7 @@ import {
 } from './core';
 import type { Change } from './github';
 import { fill, type Sample } from './preview';
-import { checkVideoFile, repoPath, videoChange, videoList } from './video';
+import { forgetVideos, isStoredVideo, repoPath, sendVideo, videoList } from './video';
 import { galleryPicker, imagePicker, rows } from './widgets';
 
 type Credit = { role: Text; name: string | Text };
@@ -235,7 +235,7 @@ function checkVideos() {
 }
 
 /** Monta o arquivo do trabalho e a lista de mudanças a gravar. */
-async function build(): Promise<{ title: string; changes: Change[] }> {
+async function build(): Promise<{ title: string; changes: Change[]; dropped: string[] }> {
   const old = editing?.data ?? {};
   for (const [name, label] of [['title', 'o título'], ['description', 'a descrição'], ['role', 'o que você fez']] as const) {
     if (!value(name)) throw new Error(`Preencha ${label}.`);
@@ -264,17 +264,20 @@ async function build(): Promise<{ title: string; changes: Change[] }> {
   for (const [n, row] of videos.rows().entries()) {
     let url = row.link.trim() || row.stored;
     if (row.file) {
-      const sent = await videoChange(`${slug}-${stamp}-${n + 1}`, row.file);
-      changes.push(sent.change);
-      url = sent.path;
+      const sent = await sendVideo(`${slug}-${stamp}-${n + 1}`, row.file);
+      if (sent.change) changes.push(sent.change);
+      url = sent.url;
     }
     films.push({ ...(row.title.trim() ? { title: row.title.trim() } : {}), url });
   }
   // apaga os arquivos de vídeo que o trabalho deixou de usar
   const kept = new Set(films.map((f) => f.url));
+  const dropped: string[] = []; // do armazenamento de vídeos: só se apagam depois de publicar
   for (const { url } of oldVideos(old)) {
+    if (kept.has(url)) continue;
     const file = repoPath(url);
-    if (file && !kept.has(url) && snapshot.files.has(file)) changes.push({ path: file });
+    if (file && snapshot.files.has(file)) changes.push({ path: file });
+    else if (!file && isStoredVideo(url)) dropped.push(url);
   }
 
   const data = compose(slug, coverPath, referencePath, images, films);
@@ -287,7 +290,7 @@ async function build(): Promise<{ title: string; changes: Change[] }> {
   }
 
   changes.push(await markdownFile(`${dir(slug)}/index.md`, data, editing?.body ?? ''));
-  return { title, changes };
+  return { title, changes, dropped };
 }
 
 // ---------- prévia ----------
@@ -348,8 +351,9 @@ export function initWorks(after: () => Promise<void>) {
     void act(async () => {
       const isNew = !editing;
       if (document.body.classList.contains('previewing')) show('work');
-      const { title, changes } = await build();
+      const { title, changes, dropped } = await build();
       await publish(`Painel: ${isNew ? 'adiciona' : 'atualiza'} "${title}"`, changes, async () => {
+        await forgetVideos(dropped);
         await reload();
         show('works');
       });

@@ -10,6 +10,8 @@
 //   GITHUB_TOKEN    segredo  código do GitHub (Contents: Read and write)
 //   PANEL_PASSWORD  segredo  a senha do Dimitri (use uma frase longa)
 //   SESSION_SECRET  segredo  texto aleatório e longo, que assina as sessões
+// Vídeos grandes (opcional): um bucket R2 ligado com o nome VIDEOS (wrangler.toml) e
+//   VIDEOS_URL      texto    endereço público do bucket, ex.: https://pub-xxxx.r2.dev
 // Opcional: um "Rate Limiting" chamado LOGIN_LIMIT limita as tentativas de senha por endereço.
 
 const DAYS = 14;
@@ -66,7 +68,7 @@ export default {
     const allowed = (env.ALLOWED_ORIGIN ?? '').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean);
     const headers = {
       'Access-Control-Allow-Origin': origin,
-      'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, OPTIONS',
       'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-GitHub-Api-Version',
       'Access-Control-Max-Age': '86400',
       'Cache-Control': 'no-store',
@@ -95,6 +97,58 @@ export default {
         return reply({ message: 'Senha incorreta.' }, 401);
       }
       return reply(await createSession(env));
+    }
+
+    // ---- vídeos grandes: envio em partes para o R2 ----
+    if (url.pathname.startsWith('/videos/')) {
+      if (!(await validSession(env, request.headers.get('Authorization')))) return reply({ message: 'Sessão inválida ou vencida.' }, 401);
+      if (!env.VIDEOS || !env.VIDEOS_URL) return reply({ message: 'O armazenamento de vídeos ainda não está ligado no servidor do painel.' }, 501);
+      const base = env.VIDEOS_URL.replace(/\/$/, '');
+      const KEY = /^[a-z0-9][a-z0-9._-]{0,120}\.(mp4|m4v|mov|webm)$/;
+      const MAX = 1.5 * 1024 * 1024 * 1024;
+      const body = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
+
+      if (url.pathname === '/videos/iniciar' && request.method === 'POST') {
+        const name = String(body.name ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9.]+/g, '-').replace(/^-+/, '');
+        const key = `${Date.now().toString(36)}-${name}`.slice(0, 120);
+        if (!KEY.test(key)) return reply({ message: 'Use um arquivo .mp4, .mov ou .webm.' }, 400);
+        const upload = await env.VIDEOS.createMultipartUpload(key, { httpMetadata: { contentType: String(body.type || 'video/mp4') } });
+        return reply({ key, id: upload.uploadId, url: `${base}/${key}` });
+      }
+
+      const key = url.searchParams.get('key') ?? body.key ?? '';
+      const id = url.searchParams.get('id') ?? body.id ?? '';
+
+      if (url.pathname === '/videos/parte' && request.method === 'PUT') {
+        const n = Number(url.searchParams.get('n'));
+        if (!KEY.test(key) || !id || !Number.isInteger(n) || n < 1 || n > 10000) return reply({ message: 'Pedido inválido.' }, 400);
+        const part = await env.VIDEOS.resumeMultipartUpload(key, id).uploadPart(n, await request.arrayBuffer());
+        return reply({ partNumber: part.partNumber, etag: part.etag });
+      }
+
+      if (url.pathname === '/videos/concluir' && request.method === 'POST') {
+        if (!KEY.test(key) || !id || !Array.isArray(body.parts)) return reply({ message: 'Pedido inválido.' }, 400);
+        const object = await env.VIDEOS.resumeMultipartUpload(key, id).complete(body.parts);
+        if (object.size > MAX) {
+          await env.VIDEOS.delete(key);
+          return reply({ message: 'O vídeo passa de 1,5 GB e foi recusado.' }, 413);
+        }
+        return reply({ url: `${base}/${key}` });
+      }
+
+      if (url.pathname === '/videos/abortar' && request.method === 'POST') {
+        if (KEY.test(key) && id) await env.VIDEOS.resumeMultipartUpload(key, id).abort().catch(() => {});
+        return reply({ ok: true });
+      }
+
+      // só apaga o que está neste bucket
+      if (url.pathname === '/videos/apagar' && request.method === 'POST') {
+        const target = String(body.url ?? '');
+        const name = target.startsWith(`${base}/`) ? target.slice(base.length + 1) : '';
+        if (KEY.test(name)) await env.VIDEOS.delete(name);
+        return reply({ ok: true });
+      }
+      return reply({ message: 'Não encontrado.' }, 404);
     }
 
     const prefix = `/gh/repos/${env.REPO}`;
