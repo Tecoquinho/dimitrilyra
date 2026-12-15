@@ -162,3 +162,6 @@ body.previewing main { max-width: 84rem; }
 .screen iframe { display: block; border: 0; transform-origin: 0 0; }
 
 video.preview.wide { width: 100%; max-width: 28rem; aspect-ratio: 16 / 9; background: #000; }
+
+.video-item { padding: 0.8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); border-left-width: 1px; }
+.video-item .hint { flex-basis: 100%; }

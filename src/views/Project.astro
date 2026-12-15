@@ -12,6 +12,11 @@ const next = projects[(index + 1) % projects.length]!;
 const gallery = await Promise.all(data.gallery.map(async (img) => ({ img, full: await imageUrl(img, 1920) })));
 const reference = data.reference ? await imageUrl(data.reference, 1920) : '';
 const coverUrl = await imageUrl(data.cover, 1920);
+// arquivos enviados pelo painel começam com / e usam o endereço do site; links do Vimeo/YouTube ficam como estão
+const videos = [...(data.video ? [{ url: data.video }] : []), ...data.videos].map((v) => ({
+  title: 'title' in v ? v.title : undefined,
+  url: v.url.startsWith('/') ? asset(v.url) : v.url,
+}));
 // nomes próprios vêm como texto simples; o resto pode vir como { pt, en }
 const say = (value?: string | Text) => (typeof value === 'object' ? tx(value, lang) : value);
 const meta = [
@@ -19,7 +24,7 @@ const meta = [
   [ui.project.year, String(data.year)],
   [ui.project.category, ui.categories[data.category]],
   [ui.project.role, tx(data.role, lang)],
-  [ui.project.tools, data.tools.join(', ')],
+  [ui.project.tools, data.hideTools ? '' : data.tools.join(', ')],
   [ui.project.format, data.format],
 ].filter(([, value]) => value);
 ---
@@ -59,13 +64,20 @@ const meta = [
     </div>
   </section>
 
-  {data.video && (
+  {videos.length > 0 && (
     <section class="wrap block">
       <h2 class="label mono">{ui.project.video}</h2>
-      <button type="button" class="facade" data-video={data.video.startsWith('/') ? asset(data.video) : data.video}>
-        <Image src={data.cover} alt="" widths={[640, 1200]} sizes="100vw" />
-        <span>▶ {ui.project.playVideo}</span>
-      </button>
+      <div class:list={['videos', videos.length > 1 && 'multi']}>
+        {videos.map((v) => (
+          <figure>
+            <button type="button" class="facade" data-video={v.url}>
+              <Image src={data.cover} alt="" widths={[640, 1200]} sizes="100vw" />
+              <span>▶ {ui.project.playVideo}</span>
+            </button>
+            {v.title && <figcaption class="mono">{v.title}</figcaption>}
+          </figure>
+        ))}
+      </div>
     </section>
   )}
 

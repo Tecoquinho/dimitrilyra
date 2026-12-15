@@ -27,7 +27,7 @@ export function fill(doc: Document, data: Sample, lang: Lang) {
     el('hero').classList.toggle('tall', tall);
     el('backdrop').hidden = !tall;
   };
-  for (const name of ['cover', 'backdrop', 'videoCover', 'after', 'cardCover']) el<HTMLImageElement>(name).src = data.cover;
+  for (const name of ['cover', 'backdrop', 'after', 'cardCover']) el<HTMLImageElement>(name).src = data.cover;
 
   text('scene', say(data.scene));
   text('title', say(data.title));
@@ -41,14 +41,26 @@ export function fill(doc: Document, data: Sample, lang: Lang) {
     [ui.project.year, String(data.year)],
     [ui.project.category, category],
     [ui.project.role, say(data.role)],
-    [ui.project.tools, (data.tools as string[]).join(', ')],
+    [ui.project.tools, data.hideTools ? '' : (data.tools as string[]).join(', ')],
     [ui.project.format, String(data.format)],
   ].filter(([, value]) => value);
   el('meta').replaceChildren(
     ...meta.map(([label, value]) => node('div', {}, node('dt', { className: 'mono', textContent: label! }), node('dd', { textContent: value! }))),
   );
 
-  section('video', Boolean(data.video));
+  const films = (data.videos ?? []) as { title?: string }[];
+  section('video', films.length > 0);
+  el('videos').classList.toggle('multi', films.length > 1);
+  el('videos').replaceChildren(
+    ...films.map((film) =>
+      node(
+        'figure',
+        {},
+        node('button', { type: 'button', className: 'facade' }, node('img', { src: data.cover, alt: '' }), node('span', { textContent: `▶ ${ui.project.playVideo}` })),
+        ...(film.title ? [node('figcaption', { className: 'mono', textContent: film.title })] : []),
+      ),
+    ),
+  );
   section('compare', Boolean(data.reference));
   if (data.reference) el<HTMLImageElement>('before').src = data.reference;
   const range = el<HTMLInputElement>('range');

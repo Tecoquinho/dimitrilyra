@@ -94,21 +94,20 @@ const tabs = [
               <label>Outras imagens do projeto (pode escolher várias) <input type="file" accept="image/*" multiple /></label>
               <div class="thumbs" data-shots></div>
             </div>
-            <label>Link do vídeo (Vimeo ou YouTube) <input name="video" type="url" placeholder="https://vimeo.com/…" /></label>
-            <p class="hint" data-video-hint></p>
-            <div class="drop">
-              <label>Ou envie o arquivo do vídeo (.mp4 ou .mov, até 25 MB) <input type="file" name="videoFile" accept=".mp4,.m4v,.mov,.webm,video/mp4,video/quicktime,video/webm" /></label>
-              <p class="hint" data-video-file-hint></p>
-              <label class="check" data-only="video" hidden><input type="checkbox" name="removeVideo" /> Tirar o vídeo atual</label>
-              <details>
-                <summary>Qual formato escolher?</summary>
-                <p class="hint">
-                  <b>MP4 (H.264)</b> toca em qualquer aparelho. <b>.mov</b> só toca se for H.264, e <b>ProRes</b> não toca no
-                  navegador. O limite é 25 MB. Para ProRes ou arquivos maiores, exporte um MP4 mais leve (1080p, 8 a 12 Mbps)
-                  ou suba o original no Vimeo e cole o link acima.
-                </p>
-              </details>
-            </div>
+            <p class="label">Vídeos</p>
+            <p class="hint">
+              Pode colocar vários, na ordem em que aparecem (ex.: três filmes de 30 s e o completo de 60 s). Para cada um,
+              cole o link do Vimeo ou do YouTube, ou envie o arquivo.
+            </p>
+            <div data-videos></div>
+            <details>
+              <summary>Qual formato escolher?</summary>
+              <p class="hint">
+                <b>MP4 (H.264)</b> toca em qualquer aparelho. <b>.mov</b> só toca se for H.264, e <b>ProRes</b> não toca no
+                navegador. O limite por arquivo é 25 MB. Para ProRes ou arquivos maiores, exporte um MP4 mais leve (1080p, 8 a
+                12 Mbps) ou suba o original no YouTube ou no Vimeo e cole o link.
+              </p>
+            </details>
           </fieldset>
 
           <fieldset class="block">
@@ -119,6 +118,7 @@ const tabs = [
             <p class="label">Ferramentas</p>
             <div class="chips" data-tool-chips></div>
             <label>Outras ferramentas, separadas por vírgula <input name="tools" /></label>
+            <label class="check"><input type="checkbox" name="hideTools" /> Não mostrar as ferramentas na página do trabalho</label>
             <p class="label">Créditos</p>
             <div data-credits></div>
           </fieldset>
@@ -171,7 +171,7 @@ const tabs = [
             <button type="button" data-preview-lang="pt">Português</button>
             <button type="button" data-preview-lang="en">English</button>
           </span>
-          <a data-test-video target="_blank" rel="noopener" hidden>Testar o link do vídeo ↗</a>
+          <a data-test-video target="_blank" rel="noopener" hidden>Testar o primeiro link de vídeo ↗</a>
           <button type="button" class="primary" data-publish>Salvar e publicar</button>
         </div>
         <p>Ainda não foi publicado: role dentro da tela para ver a página inteira.</p>

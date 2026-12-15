@@ -7,7 +7,7 @@ import {
 } from './core';
 import type { Change } from './github';
 import { fill, type Sample } from './preview';
-import { checkVideoFile, repoPath, videoChange } from './video';
+import { checkVideoFile, repoPath, videoChange, videoList } from './video';
 import { galleryPicker, imagePicker, rows } from './widgets';
 
 type Credit = { role: Text; name: string | Text };
@@ -18,7 +18,6 @@ let works: Item[] = [];
 let editing: Item | undefined;
 let order: string[] = []; // ordem escolhida na lista e ainda não salva
 let reload: () => Promise<void>;
-let storedVideo = ''; // vídeo do trabalho em edição, quando é um arquivo do site
 
 const form = $<HTMLFormElement>('[data-work]');
 const field = <T extends Element = HTMLInputElement>(name: string) => form.elements.namedItem(name) as unknown as T;
@@ -26,6 +25,7 @@ const value = (name: string) => field(name).value.trim();
 const cover = imagePicker($('[data-pick="cover"]'));
 const reference = imagePicker($('[data-pick="reference"]'));
 const gallery = galleryPicker($('[data-pick="gallery"]'));
+const videos = videoList($('[data-videos]'));
 const credits = rows($('[data-credits]'), [{ label: 'Função' }, { label: 'Função em inglês', lang: 'en' }, { label: 'Nome' }], {
   add: '+ Crédito',
 });
@@ -137,15 +137,6 @@ function options(name: string, list: [string, string][], selected: string) {
   select.value = selected || list[0]![0];
 }
 
-const videoFile = () => field('videoFile').files?.[0];
-
-function videoHint() {
-  const hint = $('[data-video-hint]');
-  const url = value('video');
-  hint.textContent = !url ? '' : embedUrl(url) ? 'Vídeo reconhecido ✓' : 'Não reconheci este link: use um endereço do Vimeo ou do YouTube.';
-  hint.dataset.kind = url && !embedUrl(url) ? 'error' : 'ok';
-}
-
 function open(work?: Item) {
   editing = work;
   form.reset();
@@ -164,11 +155,8 @@ function open(work?: Item) {
   options('category', config.categories.map((c) => [c.id, c.pt]), data.category ?? '');
   options('format', ['16:9', '9:16', '1:1', '4:5', '2.39:1'].map((f) => [f, f]), data.format ?? '16:9');
   field('year').value = String(data.year ?? new Date().getFullYear());
-  storedVideo = repoPath(String(data.video ?? '')) ? String(data.video) : '';
-  field('video').value = storedVideo ? '' : (data.video ?? '');
-  $('[data-video-file-hint]').textContent = storedVideo ? 'Este trabalho já tem um arquivo de vídeo. Escolha outro para trocar.' : '';
-  $('[data-only="video"]').hidden = !storedVideo;
-  videoHint();
+  videos.reset(oldVideos(data));
+  field('hideTools').checked = Boolean(data.hideTools);
   drawTools(data.tools ?? []);
 
   const list: Credit[] = work
@@ -192,7 +180,7 @@ function open(work?: Item) {
 }
 
 /** Os dados do trabalho a partir do formulário; as imagens entram como forem informadas. */
-function compose(slug: string, coverPath: string, referencePath: string | undefined, images: string[], videoPath: string) {
+function compose(slug: string, coverPath: string, referencePath: string | undefined, images: string[], films: { title?: string; url: string }[]) {
   const old = editing?.data ?? {};
   const tags = credits.tags();
   const list: Credit[] = [];
@@ -220,7 +208,9 @@ function compose(slug: string, coverPath: string, referencePath: string | undefi
     cover: coverPath,
     reference: referencePath,
     gallery: images,
-    video: videoPath || undefined,
+    video: undefined,
+    videos: films,
+    hideTools: field('hideTools').checked,
     scene: both(value('scene'), value('scene_en')),
     line: both(value('line') || title, value('line_en') || (value('line') ? '' : value('title_en'))),
     description: both(value('description'), value('description_en')),
@@ -230,9 +220,17 @@ function compose(slug: string, coverPath: string, referencePath: string | undefi
   };
 }
 
-function checkVideo() {
-  if (!videoFile() && value('video') && !embedUrl(value('video'))) {
-    throw new Error('Não reconheci o link do vídeo. Cole o endereço de um vídeo do Vimeo ou do YouTube.');
+/** Os vídeos que o trabalho já tem (o formato antigo guardava um só). */
+const oldVideos = (data: Record<string, any>): { title?: string; url: string }[] => [
+  ...(data.video ? [{ url: String(data.video) }] : []),
+  ...((data.videos ?? []) as { title?: string; url: string }[]),
+];
+
+function checkVideos() {
+  for (const row of videos.rows()) {
+    const link = row.link.trim();
+    if (!row.file && link && !embedUrl(link)) throw new Error(`Vídeos: não reconheci o link "${link}". Cole o endereço de um vídeo do Vimeo ou do YouTube.`);
+    if (!row.file && !link && !row.stored) throw new Error('Vídeos: coloque um link ou um arquivo, ou remova a linha em branco.');
   }
 }
 
@@ -243,7 +241,7 @@ async function build(): Promise<{ title: string; changes: Change[] }> {
     if (!value(name)) throw new Error(`Preencha ${label}.`);
   }
   if (!cover.file() && !old.cover) throw new Error('Escolha a imagem de capa.');
-  checkVideo();
+  checkVideos();
 
   const title = value('title');
   const slug = editing?.slug ?? freeSlug(title, works.map((w) => w.slug));
@@ -262,20 +260,24 @@ async function build(): Promise<{ title: string; changes: Change[] }> {
     images.push(shot.upload ? await add(shot.upload, `imagem-${stamp}-${i + 1}.jpg`) : shot.stored!);
   }
 
-  let videoPath = value('video');
-  const sent = videoFile();
-  if (sent) {
-    await checkVideoFile(sent);
-    const stored = await videoChange(`${slug}-${stamp}`, sent);
-    changes.push(stored.change);
-    videoPath = stored.path;
-  } else if (!videoPath && storedVideo && !field('removeVideo').checked) {
-    videoPath = storedVideo;
+  const films: { title?: string; url: string }[] = [];
+  for (const [n, row] of videos.rows().entries()) {
+    let url = row.link.trim() || row.stored;
+    if (row.file) {
+      const sent = await videoChange(`${slug}-${stamp}-${n + 1}`, row.file);
+      changes.push(sent.change);
+      url = sent.path;
+    }
+    films.push({ ...(row.title.trim() ? { title: row.title.trim() } : {}), url });
   }
-  const oldFile = repoPath(storedVideo);
-  if (oldFile && storedVideo !== videoPath && snapshot.files.has(oldFile)) changes.push({ path: oldFile });
+  // apaga os arquivos de vídeo que o trabalho deixou de usar
+  const kept = new Set(films.map((f) => f.url));
+  for (const { url } of oldVideos(old)) {
+    const file = repoPath(url);
+    if (file && !kept.has(url) && snapshot.files.has(file)) changes.push({ path: file });
+  }
 
-  const data = compose(slug, coverPath, referencePath, images, videoPath);
+  const data = compose(slug, coverPath, referencePath, images, films);
 
   // apaga as imagens que o trabalho deixou de usar
   const used = new Set([coverPath, referencePath, ...images].map(clean));
@@ -313,17 +315,18 @@ function paint() {
 function openPreview() {
   if (!value('title')) throw new Error('Preencha o título para visualizar.');
   if (!cover.url()) throw new Error('Escolha a imagem de capa para visualizar.');
-  checkVideo();
+  checkVideos();
   if (!frame.contentDocument?.querySelector('[data-p="cover"]')) throw new Error('A prévia ainda está carregando. Tente de novo em um instante.');
 
   const keep = field('removeReference').checked && !reference.file() ? undefined : reference.url() || undefined;
-  const hasVideo = Boolean(videoFile()) || Boolean(value('video')) || (Boolean(storedVideo) && !field('removeVideo').checked);
-  const data = compose(editing?.slug ?? freeSlug(value('title'), works.map((w) => w.slug)), cover.url(), keep, gallery.shots().map((s) => s.url), hasVideo ? value('video') || 'arquivo' : '');
+  const films = videos.rows().map((r) => ({ ...(r.title.trim() ? { title: r.title.trim() } : {}), url: r.link.trim() || r.stored || 'arquivo' }));
+  const data = compose(editing?.slug ?? freeSlug(value('title'), works.map((w) => w.slug)), cover.url(), keep, gallery.shots().map((s) => s.url), films);
   sample = { ...data, categoryName: category(data.category) };
 
-  const video = $<HTMLAnchorElement>('[data-test-video]');
-  video.hidden = !value('video') || Boolean(videoFile());
-  video.href = value('video') || '#';
+  const first = videos.rows().find((r) => r.link.trim() && !r.file);
+  const test = $<HTMLAnchorElement>('[data-test-video]');
+  test.hidden = !first;
+  test.href = first?.link.trim() || '#';
   say('');
   show('preview');
   paint();
@@ -353,23 +356,6 @@ export function initWorks(after: () => Promise<void>) {
     });
   });
   form.addEventListener('input', touch);
-  field('video').addEventListener('input', videoHint);
-  field('videoFile').addEventListener('change', () => {
-    const chosen = videoFile();
-    const note = $('[data-video-file-hint]');
-    note.textContent = '';
-    if (!chosen) return;
-    void act(async () => {
-      try {
-        await checkVideoFile(chosen);
-      } catch (error) {
-        field('videoFile').value = '';
-        throw error;
-      }
-      say('');
-      note.textContent = `${chosen.name}: pronto para enviar ✓ (substitui o link e o arquivo atual)`;
-    });
-  });
 
   $('[data-new-work]').addEventListener('click', () => discard() && open());
   $('[data-save-order]').addEventListener('click', saveOrder);

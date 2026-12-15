@@ -22,7 +22,9 @@ const projects = defineCollection({
       cover: image(),
       reference: image().optional(),
       gallery: z.array(image()).default([]),
-      video: z.string().optional(),
+      video: z.string().optional(), // trabalhos antigos: um só vídeo
+      videos: z.array(z.object({ title: z.string().optional(), url: z.string() })).default([]),
+      hideTools: z.boolean().default(false),
       scene: text,
       line: text,
       description: text,
