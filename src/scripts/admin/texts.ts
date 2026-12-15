@@ -1,0 +1,263 @@
+// Aba "Textos": tudo o que está escrito no site, em português e inglês.
+// Só o que for diferente do original é gravado, em src/data/texts.json.
+import { defaults, type Lang } from '../../i18n/ui';
+import { $, act, button, h, jsonFile, publish, read, touch, TEXTS } from './core';
+import { rows, type Column } from './widgets';
+
+/** text: uma linha; long: várias; lines: um item por linha; paragraphs: separados por linha em branco. */
+type Kind = 'text' | 'long' | 'lines' | 'paragraphs' | 'rows';
+type Field = { key: string; label: string; kind?: Kind; columns?: Column[]; fixed?: boolean; add?: string };
+type Group = { title: string; where?: string; fields: Field[] };
+
+const f = (key: string, label: string, kind: Kind = 'text'): Field => ({ key, label, kind });
+const pair: Column[] = [{ label: 'Nome' }, { label: 'Texto', long: true, grow: 2 }];
+
+const GROUPS: Group[] = [
+  {
+    title: 'Página inicial',
+    fields: [
+      f('focus', 'Frase abaixo do seu nome'),
+      f('role', 'Sua função (também na claquete)'),
+      f('home.statement', 'Frase grande de apresentação', 'long'),
+      f('home.where', 'Linha pequena sob a apresentação', 'long'),
+      f('home.selected', 'Título dos trabalhos em destaque'),
+      f('home.all', 'Botão para ver todos os trabalhos'),
+      f('reel.watch', 'Botão do showreel'),
+      f('reel.empty', 'Aviso quando não há showreel'),
+      f('reel.lens', 'Dica sobre passar o mouse'),
+      f('reel.pause', 'Botão pausar'),
+      f('reel.play', 'Botão continuar'),
+      f('reel.frame', 'Nome de cada quadro'),
+    ],
+  },
+  {
+    title: 'Do roteiro ao quadro',
+    where: 'A sequência animada da página inicial.',
+    fields: [
+      f('process.title', 'Título'),
+      f('process.heading', 'Cabeçalho do roteiro'),
+      f('process.line', 'Frase que é digitada', 'long'),
+      f('process.step', 'Palavra "passo"'),
+      { key: 'process.stages', label: 'As quatro etapas', kind: 'rows', columns: pair, fixed: true },
+    ],
+  },
+  {
+    title: 'Sobre',
+    fields: [
+      f('about.title', 'Título da página'),
+      f('about.lead', 'Frase de abertura', 'long'),
+      f('about.body', 'Sua apresentação (deixe uma linha em branco entre os parágrafos)', 'paragraphs'),
+      f('about.craft', 'Título das especialidades'),
+      { key: 'about.skills', label: 'Especialidades', kind: 'rows', columns: pair, add: '+ Especialidade' },
+      f('about.path', 'Título da trajetória'),
+      {
+        key: 'about.timeline',
+        label: 'Trajetória (sem nenhum item num idioma, a seção some nele)',
+        kind: 'rows',
+        columns: [{ label: 'Ano', grow: 0 }, { label: 'Função ou marco' }, { label: 'Descrição', long: true, grow: 2 }],
+        add: '+ Item',
+      },
+      f('about.tools', 'Título das ferramentas'),
+      f('about.toolsNote', 'Observação sobre as ferramentas (só no modo demonstração)'),
+      f('about.portraitAlt', 'Descrição do retrato (para leitores de tela)'),
+    ],
+  },
+  {
+    title: 'Contato',
+    where: 'A frase que o visitante completa para pedir um orçamento.',
+    fields: [
+      f('contact.title', 'Título da página'),
+      f('contact.lead', 'Frase de abertura', 'long'),
+      f('contact.hello', 'Começo da frase'),
+      f('contact.namePh', 'Campo do nome'),
+      f('contact.from', 'Ligação antes da empresa'),
+      f('contact.companyPh', 'Campo da empresa'),
+      f('contact.need', 'Antes do tipo de trabalho'),
+      f('contact.types', 'Tipos de trabalho (um por linha)', 'lines'),
+      f('contact.when', 'Antes do prazo'),
+      f('contact.deadlines', 'Prazos (um por linha)', 'lines'),
+      f('contact.scene', 'Título da caixa de texto'),
+      f('contact.scenePh', 'Exemplo dentro da caixa'),
+      f('contact.whatsapp', 'Botão de WhatsApp'),
+      f('contact.email', 'Botão de e-mail'),
+      f('contact.copy', 'Botão de copiar'),
+      f('contact.subject', 'Assunto do e-mail'),
+      f('contact.direct', 'Título das redes sociais'),
+      f('contact.copied', 'Aviso: copiado'),
+      f('contact.copyFail', 'Aviso: não deu para copiar', 'long'),
+      f('contact.need_name', 'Aviso: falta o nome'),
+      f('contact.pending', 'Aviso: canais ainda não configurados', 'long'),
+    ],
+  },
+  {
+    title: 'Portfólio e páginas de trabalho',
+    fields: [
+      f('portfolio.title', 'Título do portfólio'),
+      f('portfolio.intro', 'Frase do portfólio', 'long'),
+      f('portfolio.all', 'Filtro "Tudo"'),
+      f('portfolio.grid', 'Botão grade'),
+      f('portfolio.index', 'Botão índice'),
+      f('portfolio.empty', 'Categoria vazia'),
+      f('project.client', 'Cliente'),
+      f('project.year', 'Ano'),
+      f('project.category', 'Categoria'),
+      f('project.role', 'Minha participação'),
+      f('project.tools', 'Ferramentas'),
+      f('project.format', 'Formato'),
+      f('project.about', 'Título da descrição'),
+      f('project.video', 'Título do vídeo'),
+      f('project.playVideo', 'Botão do vídeo'),
+      f('project.compare', 'Título da comparação'),
+      f('project.before', 'Etiqueta antes'),
+      f('project.after', 'Etiqueta depois'),
+      f('project.compareLabel', 'Descrição da comparação (para leitores de tela)'),
+      f('project.gallery', 'Título das imagens'),
+      f('project.credits', 'Título dos créditos'),
+      f('project.next', 'Próximo projeto'),
+      f('project.open', 'Ampliar imagem'),
+      f('project.prev', 'Anterior'),
+      f('project.forward', 'Próxima'),
+    ],
+  },
+  {
+    title: 'Experimentos',
+    fields: [f('experiments.title', 'Título da página'), f('experiments.intro', 'Frase de abertura', 'long')],
+  },
+  {
+    title: 'Abertura e claquete',
+    fields: [
+      f('slate.enter', 'Convite para entrar'),
+      f('slate.skip', 'Botão pular'),
+      f('slate.hint', 'Dica sob a claquete'),
+      f('slate.label', 'Nome da claquete (para leitores de tela)'),
+      f('slate.channel', 'Canal mostrado na TV'),
+      f('slate.production', 'Campo "Produção"'),
+      f('slate.role', 'Campo "Função"'),
+      f('slate.roll', 'Campo "Rolo"'),
+      f('slate.scene', 'Campo "Cena"'),
+      f('slate.take', 'Campo "Tomada"'),
+      f('slate.format', 'Campo "Formato"'),
+      f('slate.formatValue', 'O formato escrito na claquete'),
+      f('slate.place', 'Campo "Locação"'),
+      f('slate.placeValue', 'A locação escrita na claquete'),
+    ],
+  },
+  {
+    title: 'Menu, rodapé e avisos',
+    fields: [
+      f('tagline', 'Assinatura curta no topo'),
+      f('nav.portfolio', 'Menu: portfólio'),
+      f('nav.experiments', 'Menu: experimentos'),
+      f('nav.about', 'Menu: sobre'),
+      f('nav.contact', 'Menu: contato'),
+      f('menu', 'Botão do menu no celular'),
+      f('close', 'Botão fechar'),
+      f('skip', 'Atalho para o conteúdo'),
+      f('footer.cta', 'Rodapé: pergunta'),
+      f('footer.talk', 'Rodapé: chamada'),
+      f('footer.based', 'Rodapé: cidade'),
+      f('soon', 'Rede ainda sem link'),
+      f('demo', 'Selo de demonstração'),
+      f('tv.home', 'Nome do canal inicial'),
+      f('tv.sound', 'Botão de som'),
+      f('description', 'Descrição do site no Google e em links compartilhados', 'long'),
+      f('notFound.title', 'Página não encontrada: título'),
+      f('notFound.text', 'Página não encontrada: texto', 'long'),
+      f('notFound.back', 'Página não encontrada: botão'),
+    ],
+  },
+];
+
+const langs: [Lang, string][] = [['pt', 'Português'], ['en', 'English']];
+const original = (lang: Lang, key: string) => key.split('.').reduce((n: any, k) => n[k], defaults[lang]) as unknown;
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+type Editor = { key: string; lang: Lang; set: (value: any) => void; get: () => unknown };
+let editors: Editor[] = [];
+let saved: Record<Lang, Record<string, unknown>> = { pt: {}, en: {} };
+
+function column(field: Field, lang: Lang, name: string) {
+  const kind = field.kind ?? 'text';
+  const reset = button('Voltar ao original', () => {
+    editor.set(original(lang, field.key));
+    touch();
+    mark();
+  }, { class: 'reset' });
+  const wrap = h('div', { class: 'col' }, h('span', { class: 'lang' }, name, reset));
+  const mark = () => (reset.hidden = same(editor.get(), original(lang, field.key)));
+  let editor: Editor;
+
+  if (kind === 'rows') {
+    const holder = h('div');
+    const list = rows(holder, field.columns!, { fixed: field.fixed ?? false, ...(field.add ? { add: field.add } : {}) });
+    editor = {
+      key: field.key,
+      lang,
+      set: (value: string[][]) => list.reset(value),
+      get: () => list.values().filter((row) => row.some(Boolean)),
+    };
+    wrap.append(holder);
+  } else {
+    const box = h(kind === 'text' ? 'input' : 'textarea', { lang, 'aria-label': `${field.label} (${name})` });
+    if (kind !== 'text') box.setAttribute('rows', kind === 'paragraphs' ? '8' : kind === 'lines' ? '6' : '3');
+    editor = {
+      key: field.key,
+      lang,
+      set: (value: string | string[]) => (box.value = Array.isArray(value) ? value.join(kind === 'paragraphs' ? '\n\n' : '\n') : value),
+      get: () => {
+        const text = box.value.trim();
+        if (kind === 'lines') return text.split('\n').map((s) => s.trim()).filter(Boolean);
+        if (kind === 'paragraphs') return text.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
+        return text;
+      },
+    };
+    wrap.append(box);
+  }
+  wrap.addEventListener('input', mark);
+  wrap.addEventListener('click', () => mark());
+  editors.push({ ...editor, set: (value) => (editor.set(value), mark()) });
+  return wrap;
+}
+
+function draw() {
+  editors = [];
+  $('[data-texts]').replaceChildren(
+    ...GROUPS.map((group) =>
+      h(
+        'details',
+        {},
+        h('summary', {}, group.title),
+        ...(group.where ? [h('p', { class: 'hint' }, group.where)] : []),
+        ...group.fields.map((field) =>
+          h('fieldset', {}, h('legend', {}, field.label), ...langs.map(([lang, name]) => column(field, lang, name))),
+        ),
+      ),
+    ),
+  );
+}
+
+export async function loadTexts() {
+  if (!editors.length) draw();
+  const data = JSON.parse((await read(TEXTS)) ?? '{}');
+  saved = { pt: data.pt ?? {}, en: data.en ?? {} };
+  for (const editor of editors) editor.set(saved[editor.lang][editor.key] ?? original(editor.lang, editor.key));
+}
+
+export function initTexts(after: () => Promise<void>) {
+  $('[data-texts]').addEventListener('input', touch);
+  $('[data-save-texts]').addEventListener('click', () =>
+    void act(async () => {
+      // parte do que já estava gravado, para não perder mudanças em textos que esta tela não mostra
+      const out = structuredClone(saved);
+      for (const { key, lang, get } of editors) {
+        const value = get();
+        const blank = value === '';
+        // caixa vazia = volta o original; numa lista de itens, vazio de verdade (a seção some)
+        const cleared = Array.isArray(value) && !value.length && !['about.skills', 'about.timeline'].includes(key);
+        if (blank || cleared || same(value, original(lang, key))) delete out[lang][key];
+        else out[lang][key] = value;
+      }
+      await publish('Painel: atualiza os textos', [await jsonFile(TEXTS, out)], after);
+    }),
+  );
+}

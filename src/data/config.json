@@ -1,0 +1,47 @@
+{
+  "name": "Dimitri Lyra",
+  "demo": true,
+  "tv": true,
+  "email": "",
+  "whatsapp": "",
+  "social": {
+    "instagram": "",
+    "behance": "",
+    "vimeo": "",
+    "linkedin": ""
+  },
+  "showreel": "",
+  "processWork": "mare-alta",
+  "tools": [
+    "Midjourney",
+    "Runway",
+    "Kling",
+    "Veo",
+    "ComfyUI",
+    "Magnific",
+    "After Effects",
+    "DaVinci Resolve"
+  ],
+  "categories": [
+    {
+      "id": "publicidade",
+      "pt": "Publicidade",
+      "en": "Advertising"
+    },
+    {
+      "id": "filme",
+      "pt": "Filme",
+      "en": "Film"
+    },
+    {
+      "id": "autoral",
+      "pt": "Autoral",
+      "en": "Personal"
+    },
+    {
+      "id": "imagem",
+      "pt": "Imagem",
+      "en": "Imagery"
+    }
+  ]
+}

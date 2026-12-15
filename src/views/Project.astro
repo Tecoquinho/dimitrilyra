@@ -41,7 +41,7 @@ const meta = [
   <header class="project-head wrap">
     <p class="mono">{tx(data.scene, lang)}</p>
     <h1 class="display">{tx(data.title, lang)}</h1>
-    <p class="serif">{tx(data.line, lang)}</p>
+    {tx(data.line, lang) !== tx(data.title, lang) && <p class="serif">{tx(data.line, lang)}</p>}
   </header>
 
   <section class="project-info wrap">

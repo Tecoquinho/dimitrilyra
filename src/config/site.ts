@@ -1,35 +1,21 @@
-// Dados do site. Edite aqui: tudo o que estiver vazio ('') aparece como "em breve".
+// Dados do site. O que o painel (/admin/) altera fica em src/data/config.json;
+// tudo o que estiver vazio ('') aparece como "em breve".
+import data from '../data/config.json';
+
 export const site = {
-  name: 'Dimitri Lyra',
-  // a função e a assinatura, em cada idioma, ficam em src/i18n/ui.ts
+  ...data,
+  // a função e a assinatura, em cada idioma, ficam em src/i18n/ui.ts (textos do painel)
 
-  /** true = mostra o aviso de conteúdo demonstrativo e pede aos buscadores que não indexem. */
-  demo: true,
-
-  /** TV antiga: moldura simples, ruído na imagem e troca de canal entre páginas. false desliga. */
-  tv: true,
+  /** Repositório onde o painel grava as mudanças. */
+  repo: 'Tecoquinho/dimitrilyra',
 
   /** Preenchido automaticamente na publicação (ver astro.config.mjs). */
   url: (import.meta.env.SITE ?? '').replace(/\/$/, ''),
 
-  email: '',
-  /** Só números, com país e DDD, ex.: '5521999999999'. */
-  whatsapp: '',
-
-  social: {
-    instagram: '',
-    behance: '',
-    vimeo: '',
-    linkedin: '',
-  },
-
   showreel: {
     /** Link do Vimeo ou YouTube, aberto pelo botão "Assistir ao showreel". */
-    video: '',
+    video: data.showreel,
     /** Opcional: loop curto sem som na capa, ex.: '/videos/reel.mp4' (arquivo em public/videos). */
     loop: '',
   },
-
-  /** Lista provisória: confirme o que você realmente usa. */
-  tools: ['Midjourney', 'Runway', 'Kling', 'Veo', 'ComfyUI', 'Magnific', 'After Effects', 'DaVinci Resolve'],
 };

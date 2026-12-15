@@ -1,0 +1,97 @@
+---
+// Prévia do painel: o esqueleto da página de um trabalho, com o visual real do site.
+// Não tem script próprio; o painel preenche os campos marcados com data-p.
+// A marcação acompanha src/views/Project.astro e src/components/Card.astro.
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource/courier-prime/400.css';
+import '@fontsource/courier-prime/700.css';
+import '../../styles/global.css';
+import Header from '../../components/Header.astro';
+import TvSet from '../../components/TvSet.astro';
+import { site } from '../../config/site';
+
+const csp =
+  "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' blob: data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'";
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Prévia</title>
+  </head>
+  <body data-page="portfolio" class:list={[site.tv && 'tv']}>
+    <div data-lang="pt"><Header lang="pt" page="portfolio" /></div>
+    <div data-lang="en" hidden><Header lang="en" page="portfolio" /></div>
+
+    <main>
+      <article class="project">
+        <div class="project-hero" data-p="hero">
+          <img class="backdrop" data-p="backdrop" alt="" hidden />
+          <img data-p="cover" alt="" />
+        </div>
+
+        <header class="project-head wrap">
+          <p class="mono" data-p="scene"></p>
+          <h1 class="display" data-p="title"></h1>
+          <p class="serif" data-p="line"></p>
+        </header>
+
+        <section class="project-info wrap">
+          <dl data-p="meta"></dl>
+          <div>
+            <h2 class="label mono" data-l="about"></h2>
+            <p class="lead" data-p="description"></p>
+          </div>
+        </section>
+
+        <section class="wrap block" data-s="video">
+          <h2 class="label mono" data-l="video"></h2>
+          <button type="button" class="facade">
+            <img data-p="videoCover" alt="" />
+            <span>▶ <b data-l="playVideo"></b></span>
+          </button>
+        </section>
+
+        <section class="wrap block" data-s="compare">
+          <h2 class="label mono" data-l="compare"></h2>
+          <div class="compare" style="--cut: 50%" data-p="compare">
+            <img data-p="after" alt="" />
+            <img class="compare-ref" data-p="before" alt="" />
+            <span class="tag left mono" data-l="before"></span>
+            <span class="tag right mono" data-l="after"></span>
+            <input type="range" min="0" max="100" value="50" data-p="range" />
+          </div>
+        </section>
+
+        <section class="wrap block" data-s="gallery">
+          <h2 class="label mono" data-l="gallery"></h2>
+          <div class="gallery" data-p="gallery"></div>
+        </section>
+
+        <section class="wrap block" data-s="credits">
+          <h2 class="label mono" data-l="credits"></h2>
+          <ul class="credits" data-p="credits"></ul>
+        </section>
+      </article>
+
+      <section class="wrap block">
+        <h2 class="label mono" data-p="cardLabel"></h2>
+        <div style="max-width: 36rem">
+          <a class="card" href="#">
+            <figure><img data-p="cardCover" alt="" /></figure>
+            <p class="card-scene mono" data-p="cardScene"></p>
+            <h3 data-p="cardTitle"></h3>
+            <p class="card-meta mono" data-p="cardMeta"></p>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    {site.tv && <TvSet />}
+  </body>
+</html>

@@ -1,3 +1,4 @@
+import { embedUrl } from '../lib/video';
 import { createStage, type Tex } from './gl';
 
 type Frame = { src: string; small: string; title: string; scene: string; href: string };
@@ -205,6 +206,7 @@ function reel(signal: AbortSignal) {
   const canvas = root && $<HTMLCanvasElement>('[data-reel-canvas]', root);
   if (!root || !canvas) return;
   const frames: Frame[] = JSON.parse(root.dataset.frames!);
+  if (!frames.length) return;
   const stage = createStage(canvas);
   const buttons = $$<HTMLButtonElement>('[data-reel-go]', root);
   const toggle = $<HTMLButtonElement>('[data-reel-toggle]', root);
@@ -428,14 +430,6 @@ function compare(signal: AbortSignal) {
     const input = $<HTMLInputElement>('input', box)!;
     input.addEventListener('input', () => box.style.setProperty('--cut', `${input.value}%`), { signal });
   });
-}
-
-function embedUrl(url: string) {
-  const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/);
-  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1${vimeo[2] ? `&h=${vimeo[2]}` : ''}`;
-  const yt = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
-  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0`;
-  return '';
 }
 
 function modal(signal: AbortSignal) {

@@ -18,12 +18,13 @@ Abra `http://localhost:4321`.
 
 Tudo o que está no site hoje é **demonstrativo**: os projetos, as marcas, as imagens (desenhadas por `scripts/gerar-placeholders.py`), a trajetória e a lista de ferramentas.
 
-- [ ] Trocar os projetos e experimentos pelos seus.
-- [ ] Preencher e-mail, WhatsApp, redes e showreel em `src/config/site.ts`.
-- [ ] Trocar o retrato em `src/assets/retrato.jpg`.
-- [ ] Revisar os textos, a trajetória (`about.timeline` em `src/i18n/ui.ts`, nos dois idiomas) e as ferramentas (`site.ts`).
-- [ ] Trocar `public/og.jpg` (a imagem que aparece ao compartilhar o link).
-- [ ] Mudar `demo: true` para `demo: false` em `site.ts`. Isso tira o aviso e libera os buscadores.
+Tudo isso se faz pelo painel (`/admin/`, explicado no fim deste arquivo):
+
+- [ ] Trocar os projetos e experimentos pelos seus (aba **Trabalhos** e aba **Experimentos**).
+- [ ] Preencher e-mail, WhatsApp, redes e showreel (aba **Ajustes**).
+- [ ] Trocar o retrato e a imagem de compartilhamento (aba **Ajustes**).
+- [ ] Revisar os textos e a trajetória, nos dois idiomas (aba **Textos do site**), e as ferramentas (aba **Ajustes**).
+- [ ] Desligar o **Modo demonstração** (aba **Ajustes**). Isso tira o aviso e libera os buscadores.
 
 ## Adicionar um projeto
 
@@ -44,7 +45,7 @@ Isso cria `src/content/projects/nome-do-projeto/`. Coloque as imagens ali, edite
 
 Para apagar um projeto, apague a pasta. Imagens em JPG ou PNG grandes (até uns 2400 px de largura) são convertidas e redimensionadas sozinhas.
 
-A seção "Do roteiro ao quadro" usa a capa do projeto `mare-alta` (sem ele, a do primeiro da lista). O texto dela está em `process`, no arquivo `src/i18n/ui.ts`.
+A seção "Do roteiro ao quadro" usa a capa do projeto escolhido em **Ajustes** no painel (`processWork`).
 
 **Experimentos** funcionam do mesmo jeito, em `src/content/experiments/`: uma pasta com `index.md` e `capa.jpg`.
 
@@ -89,3 +90,45 @@ git add .; git commit -m "Novo projeto"; git push
 **Domínio próprio:** registre o domínio, configure em **Settings › Pages › Custom domain** (o GitHub mostra os registros de DNS) e rode a publicação de novo na aba Actions.
 
 **Limites do GitHub Pages:** site de até 1 GB e cerca de 100 GB de tráfego por mês, por isso os vídeos ficam no Vimeo ou YouTube. O serviço não permite usar o Pages como loja ou plataforma comercial; um portfólio com contato não é esse caso. Detalhes em [limites do GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+
+## Painel do site
+
+Endereço: https://tecoquinho.github.io/dimitrilyra/admin/
+
+| Aba | O que muda |
+|---|---|
+| **Trabalhos** | Adicionar, editar, ordenar, esconder e excluir, com prévia antes de publicar |
+| **Experimentos** | Adicionar, editar, esconder e excluir os testes da folha de contato |
+| **Textos do site** | Tudo o que está escrito no site, em português e inglês |
+| **Ajustes** | Contatos e redes, nome, showreel, ferramentas, retrato, categorias, moldura de TV e modo demonstração |
+
+Cada gravação vira um commit na `main`, e o site se atualiza sozinho em cerca de 2 minutos.
+
+### Criar o código de acesso (uma vez, na conta dona do repositório)
+
+1. Abra https://github.com/settings/personal-access-tokens/new
+2. Dê um nome (por exemplo, `painel-dimitri`) e escolha a validade.
+3. Em **Repository access**, marque **Only select repositories** e escolha só `dimitrilyra`.
+4. Em **Permissions → Repository permissions → Contents**, escolha **Read and write**.
+5. Gere o código, copie e envie ao Dimitri por uma conversa privada.
+
+Quem tiver o código consegue alterar os arquivos do site. Para cancelar o acesso, apague o código na mesma tela do GitHub.
+Quando vencer, crie outro.
+
+### Usar
+
+Abra o painel, cole o código e clique em **Entrar**. Em **+ Novo trabalho**, preencha os campos, clique em
+**Visualizar** e depois em **Salvar e publicar**. Vídeos entram por link do Vimeo ou do YouTube.
+
+### Onde as mudanças ficam guardadas
+
+- Ajustes: `src/data/config.json`.
+- Textos: `src/data/texts.json` guarda só o que é diferente dos originais de `src/i18n/ui.ts`.
+  Um texto novo no código precisa de um campo em `src/scripts/admin/texts.ts` para aparecer no painel.
+
+### Antes de mexer no site pelo computador
+
+O painel grava direto no GitHub. Rode `git pull` antes de editar qualquer arquivo.
+
+A prévia (`src/pages/admin/previa.astro`) repete a marcação de `src/views/Project.astro` e `src/components/Card.astro`:
+ao mudar o desenho da página de um trabalho, atualize as duas.

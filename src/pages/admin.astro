@@ -1,0 +1,265 @@
+---
+// Painel do site (endereço /admin/). Grava direto no repositório pelo GitHub:
+// sem um código de acesso válido, a página não faz nada.
+import '../styles/admin.css';
+import { site } from '../config/site';
+import { asset, route } from '../i18n/ui';
+
+// só carrega código do próprio site e só conversa com o GitHub
+const csp =
+  "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://raw.githubusercontent.com; frame-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'";
+
+const tabs = [
+  ['works', 'Trabalhos'],
+  ['experiments', 'Experimentos'],
+  ['texts', 'Textos do site'],
+  ['settings', 'Ajustes'],
+];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <title>Painel — {site.name}</title>
+  </head>
+  <body data-repo={site.repo} data-site={route('pt', 'home')}>
+    <header class="bar">
+      <strong>Painel · {site.name}</strong>
+      <div>
+        <a href={route('pt', 'home')} target="_blank" rel="noopener">Ver o site ↗</a>
+        <button type="button" data-logout hidden>Sair</button>
+      </div>
+    </header>
+    <nav class="tabs" data-tabs hidden>
+      {tabs.map(([id, label]) => <button type="button" data-tab={id}>{label}</button>)}
+    </nav>
+
+    <main>
+      <p class="status" role="status" data-status></p>
+
+      <section data-view="login">
+        <h1>Entrar</h1>
+        <p>Cole o código de acesso (token do GitHub) que você recebeu.</p>
+        <form data-login>
+          <label>Código de acesso <input type="password" name="token" required autocomplete="off" spellcheck="false" /></label>
+          <label class="check"><input type="checkbox" name="remember" /> Lembrar neste computador (só marque se ele for seu)</label>
+          <button class="primary">Entrar</button>
+        </form>
+      </section>
+
+      <!-- trabalhos -->
+      <section data-view="works" hidden>
+        <div class="head">
+          <h1>Trabalhos</h1>
+          <button type="button" class="primary" data-new-work>+ Novo trabalho</button>
+        </div>
+        <p class="hint">As setas mudam a ordem em que os trabalhos aparecem no site.</p>
+        <div class="savebar" data-order hidden>
+          <span>A ordem mudou.</span>
+          <button type="button" class="primary" data-save-order>Salvar ordem</button>
+          <button type="button" data-reset-order>Desfazer</button>
+        </div>
+        <ul class="list" data-works></ul>
+      </section>
+
+      <section data-view="work" hidden>
+        <h1 data-work-title></h1>
+        <form data-work novalidate>
+          <fieldset class="block">
+            <legend>1. O essencial</legend>
+            <label>Título * <input name="title" /></label>
+            <div class="row">
+              <label>Categoria * <select name="category"></select></label>
+              <label>Ano * <input name="year" type="number" min="2000" max="2100" /></label>
+              <label>Formato <select name="format"></select></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="block">
+            <legend>2. Imagens e vídeo</legend>
+            <div class="drop" data-pick="cover">
+              <label>Imagem de capa * (arraste para cá ou escolha) <input type="file" accept="image/*" /></label>
+              <img class="preview" alt="Capa" hidden />
+            </div>
+            <div class="drop" data-pick="gallery">
+              <label>Outras imagens do projeto (pode escolher várias) <input type="file" accept="image/*" multiple /></label>
+              <div class="thumbs" data-shots></div>
+            </div>
+            <label>Link do vídeo (Vimeo ou YouTube) <input name="video" type="url" placeholder="https://vimeo.com/…" /></label>
+            <p class="hint" data-video-hint></p>
+          </fieldset>
+
+          <fieldset class="block">
+            <legend>3. Sobre o projeto</legend>
+            <label>Descrição * <textarea name="description" rows="4"></textarea></label>
+            <label>O que você fez * <input name="role" placeholder="Direção, geração de imagem e vídeo" /></label>
+            <label>Cliente <input name="client" /></label>
+            <p class="label">Ferramentas</p>
+            <div class="chips" data-tool-chips></div>
+            <label>Outras ferramentas, separadas por vírgula <input name="tools" /></label>
+            <p class="label">Créditos</p>
+            <div data-credits></div>
+          </fieldset>
+
+          <details>
+            <summary>Mais detalhes (opcional)</summary>
+            <label>Frase de destaque (se vazia, não aparece na página) <input name="line" /></label>
+            <label>Cena, no estilo de roteiro <input name="scene" placeholder="EXT. ORLA — FIM DE TARDE" /></label>
+            <div class="drop" data-pick="reference">
+              <label>Imagem de referência (para comparar antes e depois) <input type="file" accept="image/*" /></label>
+              <img class="preview" alt="Referência" hidden />
+            </div>
+            <label class="check" data-only="reference"><input type="checkbox" name="removeReference" /> Tirar a referência</label>
+          </details>
+
+          <details>
+            <summary>Versão em inglês (o que ficar vazio aparece em português)</summary>
+            <label>Title <input name="title_en" lang="en" /></label>
+            <label>Description <textarea name="description_en" rows="4" lang="en"></textarea></label>
+            <label>What you did <input name="role_en" lang="en" /></label>
+            <label>Client <input name="client_en" lang="en" /></label>
+            <label>Highlight line <input name="line_en" lang="en" /></label>
+            <label>Scene <input name="scene_en" lang="en" /></label>
+          </details>
+
+          <fieldset class="block">
+            <legend>4. Publicação</legend>
+            <label class="check"><input type="checkbox" name="featured" /> Mostrar na página inicial</label>
+            <label class="check"><input type="checkbox" name="top" /> Colocar em primeiro lugar</label>
+            <label class="check"><input type="checkbox" name="draft" /> Esconder do site por enquanto</label>
+            <label class="check" data-only="demo"><input type="checkbox" name="demo" /> É um trabalho de exemplo</label>
+          </fieldset>
+
+          <div class="savebar">
+            <button type="button" data-see>Visualizar</button>
+            <button class="primary">Salvar e publicar</button>
+            <button type="button" data-cancel-work>Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section data-view="preview" hidden>
+        <div class="preview-bar">
+          <button type="button" data-back>← Voltar a editar</button>
+          <span>
+            <button type="button" data-device="desktop">Computador</button>
+            <button type="button" data-device="mobile">Celular</button>
+          </span>
+          <span>
+            <button type="button" data-preview-lang="pt">Português</button>
+            <button type="button" data-preview-lang="en">English</button>
+          </span>
+          <a data-test-video target="_blank" rel="noopener" hidden>Testar o link do vídeo ↗</a>
+          <button type="button" class="primary" data-publish>Salvar e publicar</button>
+        </div>
+        <p>Ainda não foi publicado: role dentro da tela para ver a página inteira.</p>
+        <div>
+          <div class="screen" data-screen><iframe data-frame src={asset('/admin/previa/')} title="Prévia do trabalho"></iframe></div>
+        </div>
+      </section>
+
+      <!-- experimentos -->
+      <section data-view="experiments" hidden>
+        <div class="head">
+          <h1>Experimentos</h1>
+          <button type="button" class="primary" data-new-experiment>+ Novo experimento</button>
+        </div>
+        <ul class="list" data-experiments></ul>
+      </section>
+
+      <section data-view="experiment" hidden>
+        <h1 data-experiment-title></h1>
+        <form data-experiment novalidate>
+          <label>Título * <input name="title" /></label>
+          <div class="drop" data-pick="experiment">
+            <label>Imagem * (arraste para cá ou escolha) <input type="file" accept="image/*" /></label>
+            <img class="preview" alt="Imagem" hidden />
+          </div>
+          <label>Uma frase sobre o teste * <textarea name="note" rows="3"></textarea></label>
+          <label>Mês <input name="date" type="month" /></label>
+          <label class="check"><input type="checkbox" name="top" /> Colocar em primeiro lugar</label>
+          <label class="check"><input type="checkbox" name="draft" /> Esconder do site por enquanto</label>
+          <details>
+            <summary>Versão em inglês</summary>
+            <label>Title <input name="title_en" lang="en" /></label>
+            <label>Note <textarea name="note_en" rows="3" lang="en"></textarea></label>
+          </details>
+          <div class="savebar">
+            <button class="primary">Salvar e publicar</button>
+            <button type="button" data-cancel-experiment>Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- textos -->
+      <section data-view="texts" hidden>
+        <h1>Textos do site</h1>
+        <p class="hint">
+          Abra uma parte, mude o que quiser nos dois idiomas e salve. Uma caixa deixada vazia volta ao texto original.
+        </p>
+        <div data-texts></div>
+        <div class="savebar"><button type="button" class="primary" data-save-texts>Salvar e publicar os textos</button></div>
+      </section>
+
+      <!-- ajustes -->
+      <section data-view="settings" hidden>
+        <h1>Ajustes</h1>
+        <form data-settings novalidate>
+          <fieldset class="block">
+            <legend>Contato e redes</legend>
+            <p class="hint">O que ficar vazio aparece no site como "em breve".</p>
+            <label>E-mail <input name="email" type="email" /></label>
+            <label>WhatsApp (país, DDD e número) <input name="whatsapp" inputmode="tel" placeholder="55 21 99999-9999" /></label>
+            <label>Instagram (link ou @usuario) <input name="instagram" /></label>
+            <label>Behance <input name="behance" /></label>
+            <label>Vimeo <input name="vimeo" /></label>
+            <label>LinkedIn <input name="linkedin" /></label>
+          </fieldset>
+
+          <fieldset class="block">
+            <legend>Nome, showreel e ferramentas</legend>
+            <label>Seu nome, como aparece no site <input name="name" /></label>
+            <label>Link do showreel (Vimeo ou YouTube) <input name="showreel" type="url" /></label>
+            <label>Ferramentas que você usa, separadas por vírgula <textarea name="tools" rows="2"></textarea></label>
+          </fieldset>
+
+          <fieldset class="block">
+            <legend>Imagens do site</legend>
+            <div class="drop" data-pick="portrait">
+              <label>Seu retrato (página Sobre) <input type="file" accept="image/*" /></label>
+              <img class="preview" alt="Retrato atual" hidden />
+            </div>
+            <div class="drop" data-pick="share">
+              <label>Imagem que aparece ao compartilhar o link (cortada em 1200×630) <input type="file" accept="image/*" /></label>
+              <img class="preview" alt="Imagem de compartilhamento atual" hidden />
+            </div>
+            <label>Trabalho usado na seção "Do roteiro ao quadro" <select name="processWork"></select></label>
+          </fieldset>
+
+          <fieldset class="block">
+            <legend>Categorias do portfólio</legend>
+            <div data-categories></div>
+          </fieldset>
+
+          <fieldset class="block">
+            <legend>Aparência e publicação</legend>
+            <label class="check"><input type="checkbox" name="tv" /> Moldura de TV antiga, ruído e troca de canal</label>
+            <label class="check"><input type="checkbox" name="demo" /> Modo demonstração: mostra o aviso e esconde o site do Google</label>
+          </fieldset>
+
+          <div class="savebar"><button class="primary">Salvar e publicar os ajustes</button></div>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      import '../scripts/admin/panel';
+    </script>
+  </body>
+</html>

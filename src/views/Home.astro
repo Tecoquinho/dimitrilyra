@@ -4,11 +4,11 @@ import Process from '../components/Process.astro';
 import Card from '../components/Card.astro';
 import Clapper from '../components/Clapper.astro';
 import { t, route, type Lang } from '../i18n/ui';
-import { getProjects } from '../lib/content';
+import { getFeatured } from '../lib/content';
 
 const { lang } = Astro.props as { lang: Lang };
 const ui = t(lang);
-const selected = (await getProjects()).filter((p) => p.data.featured).slice(0, 4);
+const selected = await getFeatured(4);
 ---
 
 <div class="intro" data-intro>

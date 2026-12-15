@@ -11,7 +11,7 @@ const projects = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: text,
-      category: z.enum(['publicidade', 'filme', 'autoral', 'imagem']),
+      category: z.string(), // um dos ids de src/data/config.json
       year: z.number(),
       order: z.number().default(100),
       featured: z.boolean().default(false),

@@ -22,28 +22,34 @@ const ui = t(lang);
   </div>
 </section>
 
-<section class="wrap block">
-  <h2 class="label mono">{ui.about.craft}</h2>
-  <ul class="skills">
-    {ui.about.skills.map(([name, text]) => (
-      <li><h3>{name}</h3><p>{text}</p></li>
-    ))}
-  </ul>
-</section>
+{ui.about.skills.length > 0 && (
+  <section class="wrap block">
+    <h2 class="label mono">{ui.about.craft}</h2>
+    <ul class="skills">
+      {ui.about.skills.map(([name, text]) => (
+        <li><h3>{name}</h3><p>{text}</p></li>
+      ))}
+    </ul>
+  </section>
+)}
 
-<section class="wrap block">
-  <h2 class="label mono">{ui.about.path}</h2>
-  <ol class="timeline">
-    {ui.about.timeline.map(([year, role, text]) => (
-      <li><span class="mono">{year}</span><h3>{role}</h3><p>{text}</p></li>
-    ))}
-  </ol>
-</section>
+{ui.about.timeline.length > 0 && (
+  <section class="wrap block">
+    <h2 class="label mono">{ui.about.path}</h2>
+    <ol class="timeline">
+      {ui.about.timeline.map(([year, role, text]) => (
+        <li><span class="mono">{year}</span><h3>{role}</h3><p>{text}</p></li>
+      ))}
+    </ol>
+  </section>
+)}
 
-<section class="wrap block">
-  <h2 class="label mono">{ui.about.tools}</h2>
-  <ul class="tools">
-    {site.tools.map((tool) => <li>{tool}</li>)}
-  </ul>
-  {site.demo && <p class="mono note">{ui.about.toolsNote}</p>}
-</section>
+{site.tools.length > 0 && (
+  <section class="wrap block">
+    <h2 class="label mono">{ui.about.tools}</h2>
+    <ul class="tools">
+      {site.tools.map((tool) => <li>{tool}</li>)}
+    </ul>
+    {site.demo && <p class="mono note">{ui.about.toolsNote}</p>}
+  </section>
+)}

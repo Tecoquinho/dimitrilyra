@@ -7,9 +7,8 @@ import { getProjects, imageUrl } from '../lib/content';
 const { lang } = Astro.props as { lang: Lang };
 const ui = t(lang);
 const projects = await getProjects();
-const categories = (['publicidade', 'filme', 'autoral', 'imagem'] as const).filter((c) =>
-  projects.some((p) => p.data.category === c),
-);
+// só as categorias que têm trabalho, na ordem definida no painel
+const categories = Object.keys(ui.categories).filter((c) => projects.some((p) => p.data.category === c));
 const rows = await Promise.all(projects.map(async (p) => ({ p, preview: await imageUrl(p.data.cover, 1600) })));
 ---
 

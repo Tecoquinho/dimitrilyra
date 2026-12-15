@@ -2,11 +2,11 @@
 import { Image } from 'astro:assets';
 import { site } from '../config/site';
 import { t, tx, route, asset, type Lang } from '../i18n/ui';
-import { getProjects, imageUrl } from '../lib/content';
+import { getFeatured, imageUrl } from '../lib/content';
 
 const { lang } = Astro.props as { lang: Lang };
 const ui = t(lang);
-const projects = (await getProjects()).filter((p) => p.data.featured).slice(0, 5);
+const projects = await getFeatured(5);
 const frames = await Promise.all(
   projects.map(async (p) => ({
     src: await imageUrl(p.data.cover, 1920),
@@ -30,7 +30,7 @@ const first = projects[0];
   </div>
 
   <div class="reel-copy">
-    <h1 class="name"><span>Dimitri</span> <span>Lyra</span></h1>
+    <h1 class="name">{site.name.split(' ').map((word, i) => <Fragment>{i > 0 && ' '}<span>{word}</span></Fragment>)}</h1>
     <p class="role"><strong>{ui.role}</strong> <em class="serif">{ui.focus}</em></p>
     <div class="reel-actions">
       <button type="button" class="btn solid" data-video={site.showreel.video} data-empty={ui.reel.empty}>▶ {ui.reel.watch}</button>

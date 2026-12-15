@@ -1,3 +1,6 @@
+import config from '../data/config.json';
+import overrides from '../data/texts.json';
+
 export type Lang = 'pt' | 'en';
 export type Page = 'home' | 'portfolio' | 'experiments' | 'about' | 'contact';
 export type Text = { pt: string; en?: string | undefined };
@@ -27,7 +30,8 @@ export const asset = (path: string) => base + path;
 
 export const tx = (value: Text, lang: Lang) => value[lang] || value.pt;
 
-const dict = {
+/** Textos originais. As mudanças feitas no painel ficam em src/data/texts.json. */
+export const defaults = {
   pt: {
     nav: { portfolio: 'Portfólio', experiments: 'Experimentos', about: 'Sobre', contact: 'Contato' },
     menu: 'Menu',
@@ -54,6 +58,7 @@ const dict = {
       format: 'Formato',
       formatValue: 'Publicidade & Cinema',
       place: 'Locação',
+      placeValue: 'Rio de Janeiro',
     },
     reel: {
       watch: 'Assistir ao showreel',
@@ -89,7 +94,6 @@ const dict = {
       index: 'Índice',
       empty: 'Nada nesta categoria ainda.',
     },
-    categories: { publicidade: 'Publicidade', filme: 'Filme', autoral: 'Autoral', imagem: 'Imagem' },
     project: {
       client: 'Cliente',
       year: 'Ano',
@@ -194,6 +198,7 @@ const dict = {
       format: 'Format',
       formatValue: 'Advertising & Film',
       place: 'Location',
+      placeValue: 'Rio de Janeiro',
     },
     reel: {
       watch: 'Watch showreel',
@@ -229,7 +234,6 @@ const dict = {
       index: 'Index',
       empty: 'Nothing in this category yet.',
     },
-    categories: { publicidade: 'Advertising', filme: 'Film', autoral: 'Personal', imagem: 'Imagery' },
     project: {
       client: 'Client',
       year: 'Year',
@@ -308,6 +312,24 @@ const dict = {
     footer: { cta: 'Got a scene to create?', talk: 'Let’s talk', based: 'Rio de Janeiro, Brazil' },
     notFound: { title: 'Scene cut', text: 'This page does not exist or has moved.', back: 'Back to home' },
   },
-} as const;
+};
+
+export type Dict = typeof defaults.pt & { categories: Record<string, string> };
+type Overrides = Record<string, unknown>;
+
+/** Aplica as mudanças do painel ("about.lead": "…") sobre os originais; o que não encaixar é ignorado. */
+function build(lang: Lang): Dict {
+  const copy: any = structuredClone(defaults[lang]);
+  for (const [path, value] of Object.entries((overrides as Record<Lang, Overrides>)[lang] ?? {})) {
+    const keys = path.split('.');
+    const last = keys.pop()!;
+    const node = keys.reduce((n: any, key) => n?.[key], copy);
+    if (node && typeof node[last] === typeof value && Array.isArray(node[last]) === Array.isArray(value)) node[last] = value;
+  }
+  copy.categories = Object.fromEntries(config.categories.map((c) => [c.id, c[lang] || c.pt]));
+  return copy;
+}
+
+const dict: Record<Lang, Dict> = { pt: build('pt'), en: build('en') };
 
 export const t = (lang: Lang) => dict[lang];
