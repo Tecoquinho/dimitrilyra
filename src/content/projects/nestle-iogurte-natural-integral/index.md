@@ -2,7 +2,7 @@
 title:
   pt: "Nestlé - NEOS Grego"
 category: "publicidade"
-year: 2026
+year: 2025
 order: 99
 featured: true
 draft: false
