@@ -2,7 +2,7 @@
 title:
   pt: "Estadão Carrossel"
 category: "publicidade"
-year: 2026
+year: 2025
 order: 97
 featured: true
 draft: false
