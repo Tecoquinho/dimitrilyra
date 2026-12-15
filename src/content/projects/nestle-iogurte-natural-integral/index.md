@@ -1,6 +1,6 @@
 ---
 title:
-  pt: "Nestlé - Iogurte Natural Integral"
+  pt: "Nestlé - NEOS Grego"
 category: "publicidade"
 year: 2026
 order: 99
@@ -14,17 +14,21 @@ video: "/videos/nestle-iogurte-natural-integral-mxouqf04.mp4"
 scene:
   pt: ""
 line:
-  pt: "Nestlé - Iogurte Natural Integral"
+  pt: "Nestlé - NEOS Grego"
 description:
-  pt: "Nesta campanha para o Nestlé Iogurte Natural Integral, o conceito central gira em torno do essencial: A pureza do produto e a beleza do natural.
+  pt: "Campanha criada com inteligência artificial, sob a direção de Pedro Briquet e Thiago Artmont.
 
-    Sob a direção sensível de Pedro Briquet e Thiago Artmont, o filme equilibra texturas, movimentos e luz em uma linguagem estética que traduz a sensação de frescor e autenticidade.
+    Uma exploração visual das texturas e contrastes do iogurte grego: Onde o sabor encontra forma, luz e movimento.
 
-    Minha participação esteve na criação e direção visual das imagens geradas com inteligência artificial, desenvolvendo composições que capturam o fluxo cremoso e a textura do iogurte de forma artística e realista.
+    Para o lançamento de Nestlé NEOS Grego, a proposta foi traduzir visualmente a cremosidade e intensidade do iogurte grego de forma artística e sensorial.
 
-    O objetivo foi construir um universo visual que une arte, gastronomia e natureza, destacando o caráter artesanal do iogurte com um olhar cinematográfico: Onde cada frame é pensado como uma fotografia viva.
+    Sob a direção criativa de Pedro Briquet e Thiago Artmont, o projeto une a sofisticação da fotografia gastronômica com o olhar contemporâneo da moda e do design.
 
-    O resultado é uma fusão entre tecnologia e sensibilidade visual, traduzindo o sabor do natural em imagens que inspiram calma, pureza e beleza."
+    Minha participação concentrou-se na criação e direção visual das imagens geradas por inteligência artificial, desenvolvendo composições que exploram o contraste entre densidade e leveza, sombra e brilho, branco e cor: Evocando a experiência de um sabor visual.
+
+    Cada frame foi pensado como uma peça de arte em movimento: o iogurte se comporta como um tecido líquido, revelando formas, dobras e luzes que remetem à estética do luxo natural.
+
+    O resultado é uma campanha que combina tecnologia, textura e desejo, apresentando o iogurte grego como um símbolo de prazer visual e sensorial."
 role:
   pt: "Geração de imagens e animações"
 tools:
@@ -32,7 +36,7 @@ tools:
   - "After Effects"
 credits:
   - role:
-      pt: "Direção e IA generativa"
+      pt: "IA generativa"
       en: "Direction and generative AI"
     name: "Dimitri Lyra"
 ---
