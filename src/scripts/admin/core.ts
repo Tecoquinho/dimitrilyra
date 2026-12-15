@@ -40,7 +40,10 @@ function explain(error: unknown) {
   if (error instanceof TypeError) return 'Não consegui falar com o GitHub. Confira a internet e tente de novo.';
   if (!(error instanceof ApiError)) return (error as Error).message;
   if (error.status === 401) return 'Código de acesso inválido ou vencido.';
-  if (error.status === 403) return 'Esse código não tem permissão para gravar, ou o limite de uso do GitHub foi atingido. Espere um pouco e tente de novo.';
+  if (error.status === 403) {
+    if (/rate limit/i.test(error.message)) return 'O limite de uso do GitHub foi atingido. Espere alguns minutos e tente de novo.';
+    return `O GitHub não deixou gravar com este código (${error.message}). Ele precisa ter sido criado na conta dona do site, com o repositório dimitrilyra escolhido e a permissão Contents: Read and write.`;
+  }
   if (error.status === 404) return 'O código não dá acesso ao repositório do site.';
   return `O GitHub recusou o pedido (${error.status}): ${error.message}`;
 }
