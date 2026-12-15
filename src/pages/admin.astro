@@ -45,11 +45,22 @@ const tabs = [
 
       <section data-view="login">
         <h1>Entrar</h1>
-        <p>Cole o código de acesso (token do GitHub) que você recebeu.</p>
-        <form data-login>
-          <label>Código de acesso <input type="password" name="token" required autocomplete="off" spellcheck="false" /></label>
+        <form data-login-password hidden>
+          <input type="text" name="username" value="painel" autocomplete="username" hidden />
+          <label>Senha <input type="password" name="password" required autocomplete="current-password" spellcheck="false" autocapitalize="off" /></label>
           <label class="check"><input type="checkbox" name="remember" /> Lembrar neste computador (só marque se ele for seu)</label>
-          <button class="primary">Entrar</button>
+          <div class="actions">
+            <button class="primary">Entrar</button>
+            <button type="button" data-use-code>Entrar com o código de acesso</button>
+          </div>
+        </form>
+        <form data-login hidden>
+          <label>Código de acesso (token do GitHub) <input type="password" name="token" required autocomplete="off" spellcheck="false" /></label>
+          <label class="check"><input type="checkbox" name="remember" /> Lembrar neste computador (só marque se ele for seu)</label>
+          <div class="actions">
+            <button class="primary">Entrar</button>
+            <button type="button" data-use-password hidden>Entrar com a senha</button>
+          </div>
         </form>
       </section>
 
@@ -254,6 +265,27 @@ const tabs = [
           </fieldset>
 
           <div class="savebar"><button class="primary">Salvar e publicar os ajustes</button></div>
+        </form>
+
+        <form data-access novalidate>
+          <fieldset class="block">
+            <legend>Senha do painel</legend>
+            <p class="hint">
+              Com a senha, dá para entrar sem o código de acesso. Ela protege o código dentro do próprio site, que é
+              público: por isso precisa ser longa. Se a senha vazar, trocar não basta: é preciso apagar o código no
+              GitHub e criar outro.
+            </p>
+            <p class="hint" data-access-state></p>
+            <label>Nova senha <input name="password" autocomplete="off" spellcheck="false" autocapitalize="off" /></label>
+            <div class="actions">
+              <button type="button" data-suggest>Gerar senha</button>
+            </div>
+            <label class="check"><input type="checkbox" name="noted" /> Já anotei a senha num lugar seguro</label>
+            <div class="actions">
+              <button class="primary">Salvar a senha</button>
+              <button type="button" class="danger" data-remove-password hidden>Tirar a senha</button>
+            </div>
+          </fieldset>
         </form>
       </section>
     </main>

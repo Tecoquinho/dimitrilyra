@@ -63,7 +63,12 @@ export function show(view: string) {
 
 // ---------- repositório ----------
 export let api: ReturnType<typeof github>;
-export const connect = (token: string) => (api = github(token, repo));
+/** O código em uso nesta sessão (a tela de senha precisa dele para cifrar). */
+export let currentToken = '';
+export const connect = (token: string) => {
+  currentToken = token;
+  api = github(token, repo);
+};
 
 /** A versão do repositório que está na tela: o commit e todos os arquivos. */
 export let snapshot: { commit: string; files: Map<string, string> } = { commit: '', files: new Map() };

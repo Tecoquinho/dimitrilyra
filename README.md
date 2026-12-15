@@ -115,6 +115,18 @@ Cada gravação vira um commit na `main`, e o site se atualiza sozinho em cerca 
 Quem tiver o código consegue alterar os arquivos do site. Para cancelar o acesso, apague o código na mesma tela do GitHub.
 Quando vencer, crie outro.
 
+### Entrar com senha
+
+Depois de entrar com o código, abra **Ajustes › Senha do painel**, clique em **Gerar senha**, anote a senha num lugar seguro e salve.
+Dali em diante o painel pede só a senha.
+
+A senha protege o código cifrando-o dentro do site (`src/data/access.json`). O repositório é público, então qualquer pessoa pode
+baixar esse arquivo e testar senhas sem limite. Por isso o painel só aceita senhas longas (5 palavras diferentes) e sugere uma sorteada.
+
+- Se a senha vazar, trocá-la **não basta**: a versão antiga continua no histórico do GitHub. Apague o código em
+  https://github.com/settings/personal-access-tokens, crie outro e salve a senha de novo.
+- Quando o código vencer, o painel avisa. Crie outro, entre com ele e salve a senha de novo.
+
 ### Usar
 
 Abra o painel, cole o código e clique em **Entrar**. Em **+ Novo trabalho**, preencha os campos, clique em

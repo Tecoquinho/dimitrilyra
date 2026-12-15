@@ -1,12 +1,28 @@
 // Painel: entrada, abas e carga. Cada aba tem o seu arquivo.
+import { currentSeal, fillAccess, initAccess, unseal } from './access';
 import { $, $$, act, connect, discard, onUnauthorized, refresh, say, show, state, stopWatching, api } from './core';
+import { ApiError } from './github';
 import { initExperiments, loadExperiments } from './experiments';
 import { fillSettings, initSettings, readConfig } from './settings';
 import { initTexts, loadTexts } from './texts';
 import { initWorks, loadWorks } from './works';
 
 const KEY = 'dl-painel';
-const loginForm = $<HTMLFormElement>('[data-login]');
+const codeForm = $<HTMLFormElement>('[data-login]');
+const passwordForm = $<HTMLFormElement>('[data-login-password]');
+let hasPassword = false;
+
+function loginWith(mode: 'code' | 'password') {
+  codeForm.hidden = mode !== 'code';
+  passwordForm.hidden = mode !== 'password';
+  $('[data-use-password]').hidden = !hasPassword;
+}
+
+/** Sem senha criada, a entrada pede o código. */
+async function chooseLogin() {
+  hasPassword = Boolean(await currentSeal());
+  loginWith(hasPassword ? 'password' : 'code');
+}
 
 /** Relê o repositório e atualiza todas as abas. */
 async function load() {
@@ -14,6 +30,7 @@ async function load() {
   await readConfig();
   await Promise.all([loadWorks(), loadExperiments(), loadTexts()]);
   fillSettings();
+  await fillAccess();
 }
 
 async function enter(token: string) {
@@ -30,9 +47,11 @@ function leave() {
   sessionStorage.removeItem(KEY);
   stopWatching();
   state.dirty = false;
-  loginForm.reset();
+  codeForm.reset();
+  passwordForm.reset();
   say('');
   show('login');
+  void chooseLogin();
 }
 
 onUnauthorized(leave);
@@ -40,17 +59,41 @@ initWorks(load);
 initExperiments(load);
 initTexts(load);
 initSettings(load);
+initAccess(load);
 
-loginForm.addEventListener('submit', (e) => {
+/** Guarda o código só neste navegador: até fechar a aba, ou até sair, se marcado "lembrar". */
+const keep = (form: FormData, token: string) => (form.get('remember') ? localStorage : sessionStorage).setItem(KEY, token);
+
+codeForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const data = new FormData(loginForm);
+  const data = new FormData(codeForm);
   const token = String(data.get('token')).trim();
   void act(async () => {
     await enter(token);
-    (data.get('remember') ? localStorage : sessionStorage).setItem(KEY, token);
-    loginForm.reset();
+    keep(data, token);
+    codeForm.reset();
   });
 });
+
+passwordForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const data = new FormData(passwordForm);
+  void act(async () => {
+    say('Conferindo a senha…');
+    const box = await currentSeal();
+    if (!box) throw new Error('A senha foi retirada. Entre com o código de acesso.');
+    const token = await unseal(box, String(data.get('password')));
+    await enter(token).catch((error) => {
+      if (!(error instanceof ApiError) || error.status !== 401) throw error;
+      throw new Error('A senha está certa, mas o código por trás dela venceu ou foi apagado. Quem cuida do site precisa criar outro.');
+    });
+    keep(data, token);
+    passwordForm.reset();
+  });
+});
+
+$('[data-use-code]').addEventListener('click', () => (say(''), loginWith('code')));
+$('[data-use-password]').addEventListener('click', () => (say(''), loginWith('password')));
 
 // trocar de aba relê o repositório: assim a tela nunca salva por cima de algo mais novo
 $$('[data-tab]').forEach((b) =>
@@ -68,3 +111,4 @@ window.addEventListener('beforeunload', (e) => state.dirty && e.preventDefault()
 
 const saved = localStorage.getItem(KEY) ?? sessionStorage.getItem(KEY);
 if (saved) void act(() => enter(saved));
+void chooseLogin();
