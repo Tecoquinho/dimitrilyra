@@ -67,7 +67,7 @@ export default {
     const headers = {
       'Access-Control-Allow-Origin': origin,
       'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
-      'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+      'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-GitHub-Api-Version',
       'Access-Control-Max-Age': '86400',
       'Cache-Control': 'no-store',
       Vary: 'Origin',
