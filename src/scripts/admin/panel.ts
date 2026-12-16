@@ -1,5 +1,5 @@
 // Painel: entrada, abas e carga. Cada aba tem o seu arquivo.
-import { $, $$, act, connect, discard, onUnauthorized, refresh, say, server, show, state, stopWatching, api } from './core';
+import { $, $$, act, connect, discard, onUnauthorized, overlay, refresh, say, server, show, state, stopWatching, api } from './core';
 import { fillShowreel, initShowreel } from './showreel';
 import { fillSettings, initSettings, readConfig } from './settings';
 import { initTexts, loadTexts } from './texts';
@@ -31,12 +31,16 @@ async function load() {
 }
 
 async function enter(token: string) {
-  connect(token);
-  say('Entrando…');
-  await api.check();
-  await load();
-  show('works');
-  say('');
+  overlay.wait('Entrando…', 'Carregando o painel');
+  try {
+    connect(token);
+    await api.check();
+    await load();
+    show('works');
+    say('');
+  } finally {
+    overlay.close();
+  }
 }
 
 function leave() {
@@ -62,9 +66,15 @@ passwordForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const data = new FormData(passwordForm);
   void act(async () => {
-    say('Conferindo a senha…');
     if (!server) throw new Error('O servidor do painel não está ligado a este site.');
-    const session = await serverLogin(String(data.get('password')));
+    overlay.wait('Entrando…', 'Conferindo a senha');
+    let session: string;
+    try {
+      session = await serverLogin(String(data.get('password')));
+    } catch (error) {
+      overlay.close();
+      throw error;
+    }
     await enter(session);
     keep(data, session);
     passwordForm.reset();

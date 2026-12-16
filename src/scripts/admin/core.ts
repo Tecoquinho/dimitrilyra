@@ -68,10 +68,20 @@ export const overlay = (() => {
       part('title').textContent = title;
       part('file').textContent = file;
       part('cancel').hidden = false;
+      box.classList.remove('plain');
       this.set(0, '');
       box.hidden = false;
       window.addEventListener('beforeunload', hold);
       part('cancel').focus();
+    },
+    /** Espera sem medida (entrar no painel): só o círculo girando e uma frase. */
+    wait(title: string, detail = '') {
+      cancel = undefined;
+      part('title').textContent = title;
+      part('file').textContent = '';
+      part('detail').textContent = detail;
+      box.classList.add('plain');
+      box.hidden = false;
     },
     /** `fraction` de 0 a 1; `detail` é a linha pequena (megabytes, velocidade, tempo que falta). */
     set(fraction: number, detail: string) {
@@ -89,6 +99,7 @@ export const overlay = (() => {
     },
     close() {
       box.hidden = true;
+      box.classList.remove('plain');
       cancel = undefined;
       window.removeEventListener('beforeunload', hold);
     },

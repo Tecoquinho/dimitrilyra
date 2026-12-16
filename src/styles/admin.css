@@ -222,3 +222,6 @@ input.search { margin: 0.4rem 0 0.4rem; max-width: 32rem; }
 .add-option h3 { font-size: 0.95rem; margin: 0; }
 .row-actions { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 1rem; }
 @media (max-width: 560px) { .reel-card { grid-template-columns: 1fr; } }
+
+.overlay.plain .meter, .overlay.plain .overlay-pct, .overlay.plain .overlay-warn, .overlay.plain .overlay-file, .overlay.plain [data-overlay-cancel] { display: none; }
+.overlay.plain .overlay-card { padding: 2.4rem 2rem; }
