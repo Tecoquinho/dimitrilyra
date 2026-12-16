@@ -1,5 +1,5 @@
 // Arquivos de vídeo enviados pelo painel: conferência e gravação em public/videos.
-import { act, binaryFile, button, currentToken, h, say, server, touch } from './core';
+import { act, binaryFile, button, currentToken, h, overlay, say, server, touch } from './core';
 import type { Change } from './github';
 
 /** Até este tamanho o vídeo vai para o próprio site (GitHub); acima, para o armazenamento de vídeos (R2). */
@@ -50,31 +50,80 @@ async function call(path: string, init: RequestInit = {}) {
   return body;
 }
 
+const mb = (bytes: number) => (bytes / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+const clock = (seconds: number) => (seconds >= 90 ? `${Math.round(seconds / 60)} min` : `${Math.max(1, Math.round(seconds))} s`);
+
+/** Envia uma parte com medição do que já foi, porque o `fetch` não mostra isso. */
+function sendPart(path: string, chunk: Blob, onBytes: (loaded: number) => void, hold: { stop?: () => void }) {
+  return new Promise<any>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    hold.stop = () => xhr.abort();
+    xhr.open('PUT', `${server}/videos/${path}`);
+    xhr.setRequestHeader('Authorization', `Bearer ${currentToken}`);
+    xhr.upload.onprogress = (e) => onBytes(e.loaded);
+    xhr.onload = () => {
+      let body: any = {};
+      try {
+        body = JSON.parse(xhr.responseText);
+      } catch {}
+      if (xhr.status >= 200 && xhr.status < 300) resolve(body);
+      else reject(Object.assign(new Error(body.message ?? `O armazenamento de vídeos respondeu com erro (${xhr.status}).`), { fatal: xhr.status < 500 }));
+    };
+    xhr.onerror = () => reject(new Error('A conexão caiu durante o envio.'));
+    xhr.onabort = () => reject(Object.assign(new Error('Envio cancelado.'), { fatal: true }));
+    xhr.send(chunk);
+  });
+}
+
 /** Envia o arquivo em partes para o R2 e devolve o endereço público. */
 async function toStorage(file: File): Promise<string> {
   if (!server) throw new Error('Arquivos acima de 25 MB precisam do servidor do painel, que não está ligado.');
-  const start = await call('iniciar', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: file.name, type: file.type || 'video/mp4' }),
+  const json = { 'Content-Type': 'application/json' };
+  const start = await call('iniciar', { method: 'POST', headers: json, body: JSON.stringify({ name: file.name, type: file.type || 'video/mp4' }) });
+
+  let cancelled = false;
+  const hold: { stop?: () => void } = {};
+  overlay.open('Enviando o vídeo', file.name, () => {
+    cancelled = true;
+    hold.stop?.();
   });
+  const began = Date.now();
+  let done = 0;
+  const show = (loaded: number) => {
+    const sent = done + loaded;
+    const seconds = (Date.now() - began) / 1000;
+    const speed = sent / Math.max(seconds, 1);
+    const left = speed > 0 && seconds > 3 ? ` · faltam cerca de ${clock((file.size - sent) / speed)}` : '';
+    overlay.set(sent / file.size, `${mb(sent)} de ${mb(file.size)} MB${seconds > 3 ? ` · ${(speed / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB/s` : ''}${left}`);
+  };
+
   try {
     const parts: unknown[] = [];
     const total = Math.ceil(file.size / PART);
     for (let n = 1; n <= total; n++) {
-      say(`Enviando ${file.name}: ${Math.round(((n - 1) / total) * 100)}%…`);
-      parts.push(await call(`parte?key=${encodeURIComponent(start.key)}&id=${encodeURIComponent(start.id)}&n=${n}`, { method: 'PUT', body: file.slice((n - 1) * PART, n * PART) }));
+      const chunk = file.slice((n - 1) * PART, n * PART);
+      for (let attempt = 1; ; attempt++) {
+        try {
+          parts.push(await sendPart(`parte?key=${encodeURIComponent(start.key)}&id=${encodeURIComponent(start.id)}&n=${n}`, chunk, show, hold));
+          break;
+        } catch (error: any) {
+          // a internet oscila: tenta a mesma parte de novo, sem recomeçar o vídeo
+          if (cancelled || error.fatal || attempt >= 3) throw error;
+          overlay.set(done / file.size, 'A conexão oscilou. Tentando de novo…');
+          await new Promise((resume) => setTimeout(resume, 1500 * attempt));
+        }
+      }
+      done += chunk.size;
+      show(0);
     }
-    say(`Terminando o envio de ${file.name}…`);
-    const done = await call('concluir', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key: start.key, id: start.id, parts }),
-    });
-    return done.url as string;
+    overlay.finishing('Terminando o envio…');
+    const finished = await call('concluir', { method: 'POST', headers: json, body: JSON.stringify({ key: start.key, id: start.id, parts }) });
+    return finished.url as string;
   } catch (error) {
-    await call('abortar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: start.key, id: start.id }) }).catch(() => {});
+    await call('abortar', { method: 'POST', headers: json, body: JSON.stringify({ key: start.key, id: start.id }) }).catch(() => {});
     throw error;
+  } finally {
+    overlay.close();
   }
 }
 

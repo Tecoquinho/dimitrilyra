@@ -55,6 +55,46 @@ export const state = { dirty: false };
 export const touch = () => (state.dirty = true);
 export const discard = () => !state.dirty || (confirm('Descartar o que você mudou e não salvou?') && !(state.dirty = false));
 
+/** Tela de progresso no meio da página, para tarefas demoradas (envio de vídeo). */
+export const overlay = (() => {
+  const box = $('[data-overlay]');
+  const part = (name: string) => $(`[data-overlay-${name}]`, box);
+  let cancel: (() => void) | undefined;
+  const hold = (e: BeforeUnloadEvent) => e.preventDefault();
+  part('cancel').addEventListener('click', () => cancel?.());
+  return {
+    open(title: string, file: string, onCancel: () => void) {
+      cancel = onCancel;
+      part('title').textContent = title;
+      part('file').textContent = file;
+      part('cancel').hidden = false;
+      this.set(0, '');
+      box.hidden = false;
+      window.addEventListener('beforeunload', hold);
+      part('cancel').focus();
+    },
+    /** `fraction` de 0 a 1; `detail` é a linha pequena (megabytes, velocidade, tempo que falta). */
+    set(fraction: number, detail: string) {
+      const pct = Math.round(Math.min(Math.max(fraction, 0), 1) * 100);
+      part('bar').style.width = `${pct}%`;
+      part('pct').textContent = `${pct}%`;
+      part('track').setAttribute('aria-valuenow', String(pct));
+      part('detail').textContent = detail;
+    },
+    /** Na reta final não dá para medir: tira o botão de cancelar e avisa. */
+    finishing(text: string) {
+      part('title').textContent = text;
+      part('cancel').hidden = true;
+      this.set(1, '');
+    },
+    close() {
+      box.hidden = true;
+      cancel = undefined;
+      window.removeEventListener('beforeunload', hold);
+    },
+  };
+})();
+
 export function show(view: string) {
   $$('[data-view]').forEach((s) => (s.hidden = s.dataset.view !== view));
   const out = view === 'login';

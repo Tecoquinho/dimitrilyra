@@ -41,6 +41,19 @@ const tabs = [
       {tabs.map(([id, label]) => <button type="button" data-tab={id}>{label}</button>)}
     </nav>
 
+    <div class="overlay" data-overlay role="alertdialog" aria-modal="true" aria-labelledby="overlay-title" hidden>
+      <div class="overlay-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2 id="overlay-title" data-overlay-title>Enviando o vídeo</h2>
+        <p class="overlay-file" data-overlay-file></p>
+        <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-overlay-track><span data-overlay-bar></span></div>
+        <p class="overlay-pct" data-overlay-pct>0%</p>
+        <p class="hint" data-overlay-detail></p>
+        <p class="overlay-warn">Não feche nem recarregue esta página até terminar.</p>
+        <button type="button" class="danger" data-overlay-cancel>Cancelar envio</button>
+      </div>
+    </div>
+
     <main>
       <p class="status" role="status" data-status></p>
 
