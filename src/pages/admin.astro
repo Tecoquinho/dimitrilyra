@@ -196,139 +196,42 @@ const tabs = [
       <!-- showreel -->
       <section data-view="showreel" hidden>
         <h1>Showreel</h1>
-        <p class="hint">O vídeo que abre pelo botão "Assistir ao showreel", na página inicial.</p>
-        <form data-showreel novalidate>
-          <fieldset class="block">
-            <legend>No site agora</legend>
-            <video class="preview wide" data-showreel-now controls preload="metadata" hidden></video>
-            <p class="hint" data-showreel-state></p>
-          </fieldset>
-          <fieldset class="block">
-            <legend>Seus showreels</legend>
-            <p class="hint">Marque com a bolinha qual aparece no site. Os outros ficam guardados aqui e não aparecem. Para apagar, marque a caixinha e use "Excluir selecionados".</p>
-            <ul class="reels" data-showreel-list></ul>
-            <div class="row-actions">
-              <button type="button" class="danger" data-showreel-delete>Excluir selecionados</button>
-            </div>
-          </fieldset>
-          <fieldset class="block">
-            <legend>Adicionar um novo showreel</legend>
-            <p class="hint">O novo showreel passa a ser o que aparece no site. Os anteriores continuam guardados na lista acima.</p>
-            <div class="drop">
-              <label>Enviar o arquivo (.mp4 ou .mov, até 1 GB) <input type="file" name="file" accept=".mp4,.m4v,.mov,.webm,video/mp4,video/quicktime,video/webm" /></label>
+        <p class="hint">É o vídeo que abre no botão "Assistir ao showreel", na página inicial. Você pode guardar vários e escolher qual aparece.</p>
+
+        <div class="live" data-showreel-live>
+          <span class="live-dot" aria-hidden="true"></span>
+          <p data-showreel-state></p>
+        </div>
+
+        <h2 class="section-title">Seus showreels</h2>
+        <ul class="reel-cards" data-showreel-list></ul>
+        <p class="hint empty" data-showreel-empty hidden>Você ainda não adicionou nenhum showreel. Use o quadro abaixo.</p>
+
+        <form data-showreel class="block add-reel" novalidate>
+          <h2 class="section-title">Adicionar um showreel</h2>
+          <p class="hint">O novo showreel passa a ser o que aparece no site. Os que você já tem continuam guardados na lista acima.</p>
+          <div class="add-grid">
+            <div class="add-option">
+              <h3>1. Enviar um arquivo</h3>
+              <label>Escolha o vídeo (.mp4 ou .mov, até 1 GB) <input type="file" name="file" accept=".mp4,.m4v,.mov,.webm,video/mp4,video/quicktime,video/webm" /></label>
               <p class="hint" data-showreel-file-hint></p>
               <video class="preview wide" data-showreel-new controls preload="metadata" hidden></video>
             </div>
-            <label>Ou o link do Vimeo ou do YouTube <input name="link" type="url" placeholder="https://vimeo.com/…" /></label>
-            <details>
-              <summary>Qual formato escolher?</summary>
-              <p class="hint">
-                <b>MP4 (H.264)</b> toca em qualquer aparelho. <b>.mov</b> só toca se for H.264, e <b>ProRes</b> não toca no
-                navegador: exporte um MP4 antes. O limite por arquivo é 1 GB. Quanto mais pesado, mais lento para quem
-                assiste: para a web, 1080p entre 8 e 12 Mbps costuma ser o suficiente. Guarde o original à parte.
-              </p>
-            </details>
-          </fieldset>
-
-          <fieldset class="block">
-            <legend>3. Sobre o projeto</legend>
-            <label>Descrição * <textarea name="description" rows="4"></textarea></label>
-            <label>O que você fez * <input name="role" placeholder="Direção, geração de imagem e vídeo" /></label>
-            <label>Cliente <input name="client" /></label>
-            <p class="label">Ferramentas</p>
-            <div class="chips" data-tool-chips></div>
-            <label>Outras ferramentas, separadas por vírgula <input name="tools" /></label>
-            <label class="check"><input type="checkbox" name="hideTools" /> Não mostrar as ferramentas na página do trabalho</label>
-            <p class="label">Créditos</p>
-            <div data-credits></div>
-          </fieldset>
-
-          <details>
-            <summary>Mais detalhes (opcional)</summary>
-            <label>Frase de destaque (se vazia, não aparece na página) <input name="line" /></label>
-            <label>Cena, no estilo de roteiro <input name="scene" placeholder="EXT. ORLA — FIM DE TARDE" /></label>
-            <div class="drop" data-pick="reference">
-              <label>Imagem de referência (para comparar antes e depois) <input type="file" accept="image/*" /></label>
-              <img class="preview" alt="Referência" hidden />
+            <div class="add-option">
+              <h3>2. Ou usar um link</h3>
+              <label>Endereço do vídeo no Vimeo ou no YouTube <input name="link" type="url" placeholder="https://vimeo.com/…" /></label>
+              <p class="hint">O vídeo precisa estar como Público ou Não listado.</p>
             </div>
-            <label class="check" data-only="reference"><input type="checkbox" name="removeReference" /> Tirar a referência</label>
-          </details>
-
-          <details>
-            <summary>Versão em inglês (o que ficar vazio aparece em português)</summary>
-            <label>Title <input name="title_en" lang="en" /></label>
-            <label>Description <textarea name="description_en" rows="4" lang="en"></textarea></label>
-            <label>What you did <input name="role_en" lang="en" /></label>
-            <label>Client <input name="client_en" lang="en" /></label>
-            <label>Highlight line <input name="line_en" lang="en" /></label>
-            <label>Scene <input name="scene_en" lang="en" /></label>
-          </details>
-
-          <fieldset class="block">
-            <legend>4. Publicação</legend>
-            <label class="check"><input type="checkbox" name="featured" /> Mostrar na página inicial</label>
-            <label class="check"><input type="checkbox" name="top" /> Colocar em primeiro lugar</label>
-            <label class="check"><input type="checkbox" name="draft" /> Esconder do site por enquanto</label>
-            <label class="check" data-only="demo"><input type="checkbox" name="demo" /> É um trabalho de exemplo</label>
-          </fieldset>
-
-          <div class="savebar">
-            <button type="button" data-see>Visualizar</button>
-            <button class="primary">Salvar e publicar</button>
-            <button type="button" data-cancel-work>Cancelar</button>
           </div>
-        </form>
-      </section>
-
-      <section data-view="preview" hidden>
-        <div class="preview-bar">
-          <button type="button" data-back>← Voltar a editar</button>
-          <span>
-            <button type="button" data-device="desktop">Computador</button>
-            <button type="button" data-device="mobile">Celular</button>
-          </span>
-          <span>
-            <button type="button" data-preview-lang="pt">Português</button>
-            <button type="button" data-preview-lang="en">English</button>
-          </span>
-          <a data-test-video target="_blank" rel="noopener" hidden>Testar o primeiro link de vídeo ↗</a>
-          <button type="button" class="primary" data-publish>Salvar e publicar</button>
-        </div>
-        <p>Ainda não foi publicado: role dentro da tela para ver a página inteira.</p>
-        <div>
-          <div class="screen" data-screen><iframe data-frame src={asset('/admin/previa/')} title="Prévia do trabalho"></iframe></div>
-        </div>
-      </section>
-
-      <!-- showreel -->
-      <section data-view="showreel" hidden>
-        <h1>Showreel</h1>
-        <p class="hint">O vídeo que abre pelo botão "Assistir ao showreel", na página inicial.</p>
-        <form data-showreel novalidate>
-          <fieldset class="block">
-            <legend>No site agora</legend>
-            <video class="preview wide" data-showreel-now controls preload="metadata" hidden></video>
-            <p class="hint" data-showreel-state></p>
-          </fieldset>
-          <fieldset class="block">
-            <legend>Trocar o showreel</legend>
-            <div class="drop">
-              <label>Enviar o arquivo (.mp4 ou .mov, até 1 GB) <input type="file" name="file" accept=".mp4,.m4v,.mov,.webm,video/mp4,video/quicktime,video/webm" /></label>
-              <p class="hint" data-showreel-file-hint></p>
-              <video class="preview wide" data-showreel-new controls preload="metadata" hidden></video>
-            </div>
-            <label>Ou o link do Vimeo ou do YouTube <input name="link" type="url" placeholder="https://vimeo.com/…" /></label>
-            <label class="check"><input type="checkbox" name="remove" /> Tirar o showreel do site</label>
-            <details>
-              <summary>Qual formato escolher?</summary>
-              <p class="hint">
-                <b>MP4 (H.264)</b> toca em qualquer aparelho e é o ideal. <b>.mov</b> só toca se for H.264, e
-                <b>ProRes</b> não toca no navegador: exporte um MP4 antes. O limite é 1 GB. Para a web, 1080p entre 8 e 12
-                Mbps costuma bastar, e o arquivo carrega mais rápido. Guarde o original à parte.
-              </p>
-            </details>
-          </fieldset>
-          <div class="savebar"><button class="primary">Salvar e publicar o showreel</button></div>
+          <details>
+            <summary>Qual formato escolher?</summary>
+            <p class="hint">
+              <b>MP4 (H.264)</b> toca em qualquer aparelho e é o ideal. <b>.mov</b> só toca se for H.264, e
+              <b>ProRes</b> não toca no navegador: exporte um MP4 antes. O limite é 1 GB. Para a web, 1080p entre 8 e 12
+              Mbps costuma bastar, e o arquivo carrega mais rápido. Guarde o original à parte.
+            </p>
+          </details>
+          <div class="row-actions"><button class="primary" data-showreel-add>Adicionar e colocar no site</button></div>
         </form>
       </section>
 

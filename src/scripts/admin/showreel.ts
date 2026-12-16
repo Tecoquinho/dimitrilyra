@@ -1,19 +1,19 @@
 // Aba "Showreel": o vídeo do botão "Assistir ao showreel" (arquivo enviado ou link do Vimeo/YouTube).
 import { embedUrl } from '../../lib/video';
-import { $, act, CONFIG, h, jsonFile, publish, raw, say, snapshot, touch } from './core';
+import { $, act, button, CONFIG, h, jsonFile, publish, raw, say, snapshot, touch } from './core';
 import type { Change } from './github';
 import { config } from './settings';
 import { checkVideoFile, forgetVideos, isStoredVideo, repoPath, sendVideo } from './video';
 
 const form = $<HTMLFormElement>('[data-showreel]');
 const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
-const now = $<HTMLVideoElement>('[data-showreel-now]');
 const next = $<HTMLVideoElement>('[data-showreel-new]');
-const nowState = $('[data-showreel-state]');
 const fileHint = $('[data-showreel-file-hint]');
-
 const listBox = $('[data-showreel-list]');
-const pick = () => (form.elements.namedItem('active') as RadioNodeList).value;
+const empty = $('[data-showreel-empty]');
+const live = $('[data-showreel-live]');
+const nowState = $('[data-showreel-state]');
+let afterPublish: () => Promise<void> = async () => {};
 
 /** Todos os showreels guardados: a lista, mais o que está no site (de versões antigas, que não tinham lista). */
 function library(): string[] {
@@ -21,10 +21,10 @@ function library(): string[] {
   return config.showreel && !saved.includes(config.showreel) ? [config.showreel, ...saved] : saved;
 }
 
-const nameOf = (url: string) => {
-  if (repoPath(url) || isStoredVideo(url)) return decodeURIComponent(url.split('/').pop() ?? url).replace(/^[a-z0-9]{6,9}-/, '');
-  return url;
-};
+const isFile = (url: string) => Boolean(repoPath(url)) || isStoredVideo(url);
+
+const nameOf = (url: string) =>
+  isFile(url) ? decodeURIComponent(url.split('/').pop() ?? url).replace(/^[a-z0-9]{6,9}-/, '') : url;
 
 const sourceOf = (url: string) => {
   const local = repoPath(url);
@@ -32,115 +32,116 @@ const sourceOf = (url: string) => {
   return url;
 };
 
-function drawList() {
-  const items = library();
-  const row = (value: string, label: string, sub: string, link = '', deletable = true) => {
-    const li = h('li', {});
-    const radio = h('input', { type: 'radio', name: 'active' });
-    radio.value = value;
-    radio.checked = value === config.showreel;
-    radio.setAttribute('aria-label', `Mostrar no site: ${label}`);
-    const box = h('input', { type: 'checkbox' });
-    box.value = value;
-    box.dataset.del = '1';
-    box.disabled = !deletable;
-    box.setAttribute('aria-label', `Selecionar para excluir: ${label}`);
-    li.append(
-      radio,
-      deletable ? box : h('span', {}),
-      h('span', { class: 'name' }, label, h('small', {}, sub)),
-      link ? h('a', { href: link, target: '_blank', rel: 'noopener' }, 'Ver ↗') : h('span', {}),
-    );
-    radio.addEventListener('change', sync);
-    return li;
-  };
-  function sync() {
-    for (const li of listBox.children) li.classList.toggle('on', Boolean((li.querySelector('input[type=radio]') as HTMLInputElement)?.checked));
+function card(url: string) {
+  const active = url === config.showreel;
+  const src = isFile(url) ? sourceOf(url) : '';
+  const thumb = h('div', { class: 'reel-thumb' });
+  if (src) {
+    const video = h('video', { preload: 'metadata', muted: '', playsinline: '' });
+    video.muted = true;
+    video.src = `${src}#t=1`;
+    thumb.append(video);
+  } else {
+    thumb.append(url.includes('youtu') ? 'YouTube' : url.includes('vimeo') ? 'Vimeo' : isFile(url) ? 'Arquivo não encontrado' : 'Link');
   }
-  listBox.replaceChildren(
-    row('', 'Nenhum (esconder o showreel)', 'O botão mostra "em breve".', '', false),
-    ...items.map((url) =>
-      row(url, nameOf(url), repoPath(url) || isStoredVideo(url) ? 'Arquivo enviado pelo painel' : 'Link do Vimeo ou YouTube', sourceOf(url)),
+  const actions = h('div', { class: 'reel-actions' });
+  if (active) actions.append(button('Tirar do site', () => void act(() => setActive('', 'Painel: tira o showreel do site'))));
+  else actions.append(button('Colocar no site', () => void act(() => setActive(url, 'Painel: troca o showreel')), { class: 'primary' }));
+  const watch = sourceOf(url);
+  if (watch) actions.append(h('a', { href: watch, target: '_blank', rel: 'noopener' }, 'Assistir ↗'));
+  actions.append(button('Excluir', () => void act(() => remove(url)), { class: 'danger' }));
+
+  return h(
+    'li',
+    { class: `reel-card${active ? ' on' : ''}` },
+    thumb,
+    h(
+      'div',
+      { class: 'reel-info' },
+      h(
+        'div',
+        { class: 'reel-name' },
+        ...(active ? [h('span', { class: 'reel-badge' }, 'NO SITE')] : []),
+        nameOf(url),
+        h('small', {}, isFile(url) ? 'Arquivo enviado pelo painel' : 'Link do Vimeo ou YouTube'),
+      ),
+      actions,
     ),
   );
-  sync();
 }
 
-/** Mostra o que está no site agora. Chamar depois de ler os ajustes. */
+/** Mostra o que está guardado e o que está no site. Chamar depois de ler os ajustes. */
 export function fillShowreel() {
   form.reset();
   fileHint.textContent = '';
   next.hidden = true;
   next.removeAttribute('src');
-  drawList();
+  // o que está no site aparece primeiro
+  const items = library().sort((a, b) => Number(b === config.showreel) - Number(a === config.showreel));
+  listBox.replaceChildren(...items.map(card));
+  empty.hidden = items.length > 0;
+
   const value = config.showreel;
-  const local = repoPath(value);
-  const remote = !local && isStoredVideo(value);
-  const missing = Boolean(local) && !snapshot.files.has(local!);
-  now.hidden = !value || !(remote || (local && !missing));
-  if (!now.hidden) now.src = remote ? value : raw(local!);
-  else now.removeAttribute('src');
+  const missing = Boolean(repoPath(value)) && !snapshot.files.has(repoPath(value)!);
+  live.classList.toggle('on', Boolean(value) && !missing);
   nowState.textContent = !value
-    ? 'Ainda não há showreel no site: o botão mostra "em breve".'
+    ? 'Nenhum showreel no site agora: o botão da página inicial mostra "em breve".'
     : missing
-      ? 'O arquivo não foi encontrado no site. Envie de novo.'
-      : local || remote
-        ? 'Arquivo enviado pelo painel.'
-        : `Link: ${value}`;
+      ? 'O arquivo do showreel não foi encontrado no site. Envie de novo.'
+      : `No site agora: ${nameOf(value)}`;
 }
 
-async function save(after: () => Promise<void>) {
+async function setActive(url: string, message: string) {
+  const change = await jsonFile(CONFIG, { ...config, showreel: url, showreels: library() });
+  await publish(message, [change], afterPublish);
+}
+
+async function add() {
   const file = field('file').files?.[0];
   const link = field('link').value.trim();
-  let active = pick();
+  if (!file && !link) throw new Error('Escolha um arquivo ou cole um link do Vimeo ou do YouTube.');
+  if (file && link) throw new Error('Use só uma das duas opções: o arquivo ou o link.');
   const list = library();
   const changes: Change[] = [];
+  let active: string;
 
   if (file) {
     await checkVideoFile(file);
     const sent = await sendVideo(`showreel-${Date.now().toString(36)}`, file);
     if (sent.change) changes.push(sent.change);
     active = sent.url;
-    list.push(sent.url);
-  } else if (link) {
+  } else {
     if (!embedUrl(link)) throw new Error('Não reconheci o link. Cole o endereço de um vídeo do Vimeo ou do YouTube.');
-    if (!list.includes(link)) list.push(link);
     active = link;
   }
-  if (active === config.showreel && !file && !link) throw new Error('Nada mudou. Escolha outro showreel na lista ou adicione um novo.');
-
+  if (!list.includes(active)) list.push(active);
   changes.push(await jsonFile(CONFIG, { ...config, showreel: active, showreels: list }));
-  await publish('Painel: atualiza o showreel', changes, after);
+  await publish('Painel: adiciona um showreel', changes, afterPublish);
 }
 
-async function removeSelected(after: () => Promise<void>) {
-  const chosen = [...listBox.querySelectorAll<HTMLInputElement>('input[data-del]:checked')].map((box) => box.value);
-  if (!chosen.length) throw new Error('Marque a caixinha dos showreels que quer excluir.');
-  if (!confirm(`Excluir ${chosen.length === 1 ? 'este showreel' : `estes ${chosen.length} showreels`} de vez? Os arquivos são apagados e não dá para desfazer.`)) return;
-
+async function remove(url: string) {
+  if (!confirm(`Excluir "${nameOf(url)}" de vez? ${isFile(url) ? 'O arquivo é apagado e não dá para desfazer.' : 'O link sai da lista.'}`)) return;
+  const path = repoPath(url);
   const changes: Change[] = [];
   const dropped: string[] = [];
-  for (const url of chosen) {
-    const path = repoPath(url);
-    if (path && snapshot.files.has(path)) changes.push({ path });
-    else if (!path && isStoredVideo(url)) dropped.push(url);
-  }
-  const list = library().filter((url) => !chosen.includes(url));
-  const active = chosen.includes(config.showreel) ? '' : config.showreel;
+  if (path && snapshot.files.has(path)) changes.push({ path });
+  else if (!path && isStoredVideo(url)) dropped.push(url);
+  const list = library().filter((item) => item !== url);
+  const active = url === config.showreel ? '' : config.showreel;
   changes.push(await jsonFile(CONFIG, { ...config, showreel: active, showreels: list }));
-  await publish('Painel: exclui showreels', changes, async () => {
+  await publish('Painel: exclui um showreel', changes, async () => {
     await forgetVideos(dropped);
-    await after();
+    await afterPublish();
   });
 }
 
 export function initShowreel(after: () => Promise<void>) {
+  afterPublish = after;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    void act(() => save(after));
+    void act(add);
   });
   form.addEventListener('input', touch);
-  $('[data-showreel-delete]').addEventListener('click', () => void act(() => removeSelected(after)));
   field('file').addEventListener('change', () => {
     const file = field('file').files?.[0];
     next.hidden = true;
