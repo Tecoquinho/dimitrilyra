@@ -5,7 +5,7 @@ compatibility_date = "2026-01-01"
 
 [vars]
 REPO = "Tecoquinho/dimitrilyra"
-ALLOWED_ORIGIN = "https://dimitrilyra.vercel.app"
+ALLOWED_ORIGIN = "https://dimitrilyra.vercel.app,https://dimitrilyra.com.br,https://www.dimitrilyra.com.br"
 VIDEOS_URL = "https://pub-1b4e507da1974350bfc6e5cacfabf8f8.r2.dev"
 
 # vídeos grandes enviados pelo painel
