@@ -509,6 +509,13 @@ function modal(signal: AbortSignal) {
           node.className = 'serif';
           node.textContent = b.dataset.empty ?? '';
         }
+        // enquanto o vídeo não chega, mostra o carregando em vez de um player vazio
+        if (node instanceof HTMLVideoElement || node instanceof HTMLIFrameElement) {
+          stage.classList.add('loading');
+          const ready = () => stage.classList.remove('loading');
+          node.addEventListener(node instanceof HTMLVideoElement ? 'loadeddata' : 'load', ready, { once: true });
+          node.addEventListener('error', ready, { once: true });
+        }
         open(node, false);
       },
       { signal },
@@ -518,7 +525,7 @@ function modal(signal: AbortSignal) {
   $('[data-modal-close]', dialog)!.addEventListener('click', () => dialog.close(), { signal });
   $('[data-modal-prev]', dialog)!.addEventListener('click', () => show(current - 1), { signal });
   $('[data-modal-next]', dialog)!.addEventListener('click', () => show(current + 1), { signal });
-  dialog.addEventListener('close', () => stage.replaceChildren(), { signal });
+  dialog.addEventListener('close', () => { stage.replaceChildren(); stage.classList.remove('loading'); }, { signal });
   dialog.addEventListener('click', (e) => (e.target === dialog || e.target === stage) && dialog.close(), { signal });
   dialog.addEventListener(
     'keydown',
