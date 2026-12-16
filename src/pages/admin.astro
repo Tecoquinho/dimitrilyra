@@ -3,7 +3,7 @@
 // sem um código de acesso válido, a página não faz nada.
 import '../styles/admin.css';
 import { site } from '../config/site';
-import { asset, route } from '../i18n/ui';
+import { asset, route, type Page } from '../i18n/ui';
 
 // Endereço do servidor do painel (Cloudflare), definido na publicação. Sem ele, o painel pede o código do GitHub.
 const server = (import.meta.env.PUBLIC_PAINEL_URL ?? '').replace(/\/$/, '');
@@ -29,7 +29,7 @@ const tabs = [
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
     <title>Painel — {site.name}</title>
   </head>
-  <body data-repo={site.repo} data-site={route('pt', 'home')} data-server={server}>
+  <body data-repo={site.repo} data-site={route('pt', 'home')} data-server={server} data-pages={JSON.stringify(Object.fromEntries(('home portfolio experiments about contact').split(' ').map((page) => [page, route('pt', page as Page)])))}>
     <header class="bar">
       <strong>Painel · {site.name}</strong>
       <div>
@@ -215,9 +215,19 @@ const tabs = [
       <!-- textos -->
       <section data-view="texts" hidden>
         <h1>Textos do site</h1>
+        <p class="hint">Aqui você muda tudo o que está escrito no site, em português e em inglês.</p>
+        <ol class="howto">
+          <li><b>Procure</b> o texto na caixa de busca (pode digitar a palavra como ela aparece no site), ou abra uma das partes abaixo.</li>
+          <li><b>Escreva</b> a nova versão. Cada texto tem duas caixas: uma para o site em português e outra para a versão em inglês.</li>
+          <li><b>Salve</b> no botão do fim da página. O site atualiza em cerca de um minuto.</li>
+        </ol>
         <p class="hint">
-          Abra uma parte, mude o que quiser nos dois idiomas e salve. Uma caixa deixada vazia volta ao texto original.
+          Os textos que você mudou ganham a marca <span class="badge">alterado</span>. Para voltar ao original, use
+          <b>Desfazer</b> ao lado da caixa ou apague tudo o que está nela.
         </p>
+        <input class="search" type="search" data-texts-search placeholder="Buscar um texto (ex.: botão, contato, showreel)" aria-label="Buscar um texto" />
+        <p class="hint" data-texts-total></p>
+        <p class="hint" data-texts-empty hidden>Nenhum texto encontrado. Tente outra palavra.</p>
         <div data-texts></div>
         <div class="savebar"><button type="button" class="primary" data-save-texts>Salvar e publicar os textos</button></div>
       </section>

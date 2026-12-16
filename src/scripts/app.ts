@@ -334,12 +334,53 @@ function processSection(signal: AbortSignal) {
   const typed = $('[data-typed]', root)!;
   const script = $('.process-script', root)!;
   const step = $('[data-step]', root)!;
+  const note = $('[data-note]', root)!;
   const line = typed.dataset.typed!;
   const stage = createStage(canvas);
+  // em que ponto da imagem cada etapa se detém (a última termina o acabamento e fecha as faixas de cinema)
+  const rest = [0.5, 1.5, 2.5, 3.95];
   let tex: Tex | undefined;
   let requested = false;
-  let value = 0;
+  let index = 0;
+  let value = rest[0]!;
+  let began = -1;
   if (stage) root.classList.add('live');
+
+  const go = (to: number) => {
+    index = (to + items.length) % items.length;
+    items.forEach((li, i) => {
+      li.classList.toggle('on', i === index);
+      $('button', li)?.setAttribute('aria-current', String(i === index));
+    });
+    step.textContent = String(index + 1).padStart(2, '0');
+    note.textContent = $('.desc', items[index]!)?.textContent ?? '';
+  };
+
+  items.forEach((li, i) => $('button', li)?.addEventListener('click', () => go(i), { signal }));
+  $('[data-prev]', root)?.addEventListener('click', () => go(index - 1), { signal });
+  $('[data-next]', root)?.addEventListener('click', () => go(index + 1), { signal });
+  root.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'ArrowLeft') go(index - 1);
+      if (e.key === 'ArrowRight') go(index + 1);
+    },
+    { signal },
+  );
+
+  // arrastar para o lado troca de etapa
+  const swipe = $('[data-swipe]', root)!;
+  let from: number | undefined;
+  swipe.addEventListener('pointerdown', (e) => (from = e.clientX), { signal });
+  swipe.addEventListener(
+    'pointerup',
+    (e) => {
+      if (from !== undefined && Math.abs(e.clientX - from) > 50) go(index + (e.clientX < from ? 1 : -1));
+      from = undefined;
+    },
+    { signal },
+  );
+  swipe.addEventListener('pointercancel', () => (from = undefined), { signal });
 
   loop(
     root,
@@ -348,19 +389,12 @@ function processSection(signal: AbortSignal) {
         requested = true;
         stage.load(root.dataset.src!).then((t) => (tex = t)).catch(() => root.classList.remove('live'));
       }
-      const r = root.getBoundingClientRect();
-      const stick = root.firstElementChild as HTMLElement;
-      const top = parseFloat(getComputedStyle(stick).top) || 0;
-      const progress = Math.min(Math.max((top - r.top) / (r.height - stick.offsetHeight), 0), 1);
-      value += (progress - value) * (calm() ? 1 : 0.14);
-      const s = Math.min(value / 0.9, 1) * 4;
-      const active = Math.min(Math.floor(s), 3);
-      items.forEach((li, i) => li.classList.toggle('on', i === active));
-      step.textContent = String(Math.round(Math.min(value / 0.9, 1) * 50)).padStart(2, '0');
-      typed.textContent = line.slice(0, Math.ceil(line.length * Math.min(value / 0.14, 1)));
-      script.style.opacity = String(Math.min(Math.max((1.15 - s) / 0.4, 0), 1));
-      root.style.setProperty('--box', String(Math.min(Math.max((s - 3.3) / 0.6, 0), 1)));
-      if (stage && tex) stage.draw({ a: tex, time: calm() ? 0 : now / 1000, stage: s });
+      if (began < 0) began = now;
+      value += (rest[Math.min(index, rest.length - 1)]! - value) * (calm() ? 1 : 0.09);
+      typed.textContent = line.slice(0, calm() ? line.length : Math.ceil(line.length * Math.min((now - began) / 2400, 1)));
+      script.style.opacity = String(Math.min(Math.max((1.15 - value) / 0.4, 0), 1));
+      root.style.setProperty('--box', String(Math.min(Math.max((value - 3.3) / 0.6, 0), 1)));
+      if (stage && tex) stage.draw({ a: tex, time: calm() ? 0 : now / 1000, stage: value });
     },
     signal,
   );

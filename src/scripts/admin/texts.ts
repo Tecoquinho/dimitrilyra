@@ -6,15 +6,18 @@ import { rows, type Column } from './widgets';
 
 /** text: uma linha; long: várias; lines: um item por linha; paragraphs: separados por linha em branco. */
 type Kind = 'text' | 'long' | 'lines' | 'paragraphs' | 'rows';
-type Field = { key: string; label: string; kind?: Kind; columns?: Column[]; fixed?: boolean; add?: string };
-type Group = { title: string; where?: string; fields: Field[] };
+type Field = { key: string; label: string; kind?: Kind; columns?: Column[]; fixed?: boolean; add?: string; hint?: string };
+type Page = 'home' | 'portfolio' | 'experiments' | 'about' | 'contact';
+type Group = { title: string; where: string; page: Page; fields: Field[] };
 
-const f = (key: string, label: string, kind: Kind = 'text'): Field => ({ key, label, kind });
+const f = (key: string, label: string, kind: Kind = 'text', hint?: string): Field => ({ key, label, kind, ...(hint ? { hint } : {}) });
 const pair: Column[] = [{ label: 'Nome' }, { label: 'Texto', long: true, grow: 2 }];
 
 const GROUPS: Group[] = [
   {
     title: 'Página inicial',
+    where: 'A primeira página do site: nome, showreel e trabalhos em destaque.',
+    page: 'home',
     fields: [
       f('focus', 'Frase abaixo do seu nome'),
       f('role', 'Sua função (também na claquete)'),
@@ -24,7 +27,7 @@ const GROUPS: Group[] = [
       f('home.all', 'Botão para ver todos os trabalhos'),
       f('reel.watch', 'Botão do showreel'),
       f('reel.empty', 'Aviso quando não há showreel'),
-      f('reel.lens', 'Dica sobre passar o mouse'),
+      f('reel.lens', 'Dica sobre passar o mouse', 'text', 'Aparece embaixo do showreel, só em computador.'),
       f('reel.pause', 'Botão pausar'),
       f('reel.play', 'Botão continuar'),
       f('reel.frame', 'Nome de cada quadro'),
@@ -32,10 +35,11 @@ const GROUPS: Group[] = [
   },
   {
     title: 'Do roteiro ao quadro',
-    where: 'A sequência animada da página inicial.',
+    where: 'O carrossel da página inicial com as quatro etapas, ao lado da imagem.',
+    page: 'home',
     fields: [
       f('process.title', 'Título'),
-      f('process.heading', 'Cabeçalho do roteiro'),
+      f('process.heading', 'Cabeçalho do roteiro', 'text', 'A linha em maiúsculas que parece o cabeçalho de um roteiro.'),
       f('process.line', 'Frase que é digitada', 'long'),
       f('process.step', 'Palavra "passo"'),
       { key: 'process.stages', label: 'As quatro etapas', kind: 'rows', columns: pair, fixed: true },
@@ -43,6 +47,8 @@ const GROUPS: Group[] = [
   },
   {
     title: 'Sobre',
+    where: 'A página "Sobre": apresentação, especialidades, trajetória e ferramentas.',
+    page: 'about',
     fields: [
       f('about.title', 'Título da página'),
       f('about.lead', 'Frase de abertura', 'long'),
@@ -64,7 +70,8 @@ const GROUPS: Group[] = [
   },
   {
     title: 'Contato',
-    where: 'A frase que o visitante completa para pedir um orçamento.',
+    where: 'A página "Contato": a frase que o visitante completa para pedir um orçamento.',
+    page: 'contact',
     fields: [
       f('contact.title', 'Título da página'),
       f('contact.lead', 'Frase de abertura', 'long'),
@@ -91,6 +98,8 @@ const GROUPS: Group[] = [
   },
   {
     title: 'Portfólio e páginas de trabalho',
+    where: 'A lista de trabalhos e a página de cada trabalho (ficha, vídeo, imagens e créditos).',
+    page: 'portfolio',
     fields: [
       f('portfolio.title', 'Título do portfólio'),
       f('portfolio.intro', 'Frase do portfólio', 'long'),
@@ -121,10 +130,14 @@ const GROUPS: Group[] = [
   },
   {
     title: 'Experimentos',
+    where: 'A página de experimentos, a folha de contato com testes.',
+    page: 'experiments',
     fields: [f('experiments.title', 'Título da página'), f('experiments.intro', 'Frase de abertura', 'long')],
   },
   {
     title: 'Abertura e claquete',
+    where: 'A claquete que abre o site, antes da página inicial.',
+    page: 'home',
     fields: [
       f('slate.enter', 'Convite para entrar'),
       f('slate.skip', 'Botão pular'),
@@ -144,6 +157,8 @@ const GROUPS: Group[] = [
   },
   {
     title: 'Menu, rodapé e avisos',
+    where: 'O que se repete em todas as páginas: menu do topo, rodapé, avisos e a página de erro.',
+    page: 'home',
     fields: [
       f('tagline', 'Assinatura curta no topo'),
       f('nav.portfolio', 'Menu: portfólio'),
@@ -168,17 +183,32 @@ const GROUPS: Group[] = [
   },
 ];
 
-const langs: [Lang, string][] = [['pt', 'Português'], ['en', 'English']];
+const langs: [Lang, string][] = [['pt', 'Português (site em português)'], ['en', 'English (site em inglês)']];
 const original = (lang: Lang, key: string) => key.split('.').reduce((n: any, k) => n[k], defaults[lang]) as unknown;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 type Editor = { key: string; lang: Lang; set: (value: any) => void; get: () => unknown };
+type FieldView = { field: Field; fieldset: HTMLElement; badge: HTMLElement };
+type GroupView = { group: Group; details: HTMLDetailsElement; count: HTMLElement; fields: FieldView[] };
 let editors: Editor[] = [];
+let views: GroupView[] = [];
+
+/** Listas que podem ficar vazias de propósito (a seção some do site). */
+const MAY_BE_EMPTY = ['about.skills', 'about.timeline'];
+
+/** O que vale para gravar: `reset` = volta ao texto original (caixa vazia ou igual ao original). */
+function effective({ key, lang, get }: Editor) {
+  const value = get();
+  const cleared = Array.isArray(value) && !value.length && !MAY_BE_EMPTY.includes(key);
+  return { value, reset: value === '' || cleared || same(value, original(lang, key)) };
+}
+
+const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 let saved: Record<Lang, Record<string, unknown>> = { pt: {}, en: {} };
 
 function column(field: Field, lang: Lang, name: string) {
   const kind = field.kind ?? 'text';
-  const reset = button('Voltar ao original', () => {
+  const reset = button('Desfazer: voltar ao original', () => {
     editor.set(original(lang, field.key));
     touch();
     mark();
@@ -221,19 +251,68 @@ function column(field: Field, lang: Lang, name: string) {
 
 function draw() {
   editors = [];
-  $('[data-texts]').replaceChildren(
-    ...GROUPS.map((group) =>
-      h(
-        'details',
+  const pages: Record<string, string> = JSON.parse(document.body.dataset.pages ?? '{}');
+  views = GROUPS.map((group) => {
+    const count = h('span', { class: 'count' });
+    count.hidden = true;
+    const summary = h('summary', {}, group.title, count);
+    const link = h('a', { href: pages[group.page] ?? '/', target: '_blank', rel: 'noopener' }, 'Ver esta página no site ↗');
+    const fields = group.fields.map((field): FieldView => {
+      const badge = h('span', { class: 'badge' }, 'alterado');
+      badge.hidden = true;
+      const fieldset = h(
+        'fieldset',
         {},
-        h('summary', {}, group.title),
-        ...(group.where ? [h('p', { class: 'hint' }, group.where)] : []),
-        ...group.fields.map((field) =>
-          h('fieldset', {}, h('legend', {}, field.label), ...langs.map(([lang, name]) => column(field, lang, name))),
-        ),
-      ),
-    ),
-  );
+        h('legend', {}, field.label, badge),
+        ...(field.hint ? [h('p', { class: 'hint field-hint' }, field.hint)] : []),
+        ...langs.map(([lang, name]) => column(field, lang, name)),
+      );
+      return { field, fieldset, badge };
+    });
+    const details = h('details', {}, summary, h('p', { class: 'hint where' }, group.where, ' ', link), ...fields.map((v) => v.fieldset));
+    return { group, details, count, fields };
+  });
+  $('[data-texts]').replaceChildren(...views.map((v) => v.details));
+}
+
+/** Marca o que está diferente do original: em cada texto, em cada parte e no total. */
+function marks() {
+  let total = 0;
+  for (const view of views) {
+    let changed = 0;
+    for (const item of view.fields) {
+      const edited = editors.some((e) => e.key === item.field.key && !effective(e).reset);
+      item.badge.hidden = !edited;
+      item.fieldset.classList.toggle('edited', edited);
+      if (edited) changed++;
+    }
+    view.count.hidden = !changed;
+    view.count.textContent = `${changed} alterado${changed > 1 ? 's' : ''}`;
+    total += changed;
+  }
+  $('[data-texts-total]').textContent = total
+    ? `${total} texto${total > 1 ? 's' : ''} diferente${total > 1 ? 's' : ''} do original.`
+    : 'Nada foi mudado ainda: tudo está como no original.';
+}
+
+/** A busca olha o nome do campo, a parte e o que está escrito agora (inclusive o que você vê no site). */
+function search(query: string) {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  let anyGroup = false;
+  for (const view of views) {
+    let any = false;
+    for (const item of view.fields) {
+      const written = editors.filter((e) => e.key === item.field.key).map((e) => JSON.stringify(e.get()));
+      const text = plain([item.field.label, item.field.hint ?? '', view.group.title, ...written].join(' '));
+      const show = words.every((w) => text.includes(w));
+      item.fieldset.hidden = !show;
+      any ||= show;
+    }
+    view.details.hidden = !any;
+    if (words.length) view.details.open = any;
+    anyGroup ||= any;
+  }
+  $('[data-texts-empty]').hidden = anyGroup;
 }
 
 export async function loadTexts() {
@@ -241,21 +320,24 @@ export async function loadTexts() {
   const data = JSON.parse((await read(TEXTS)) ?? '{}');
   saved = { pt: data.pt ?? {}, en: data.en ?? {} };
   for (const editor of editors) editor.set(saved[editor.lang][editor.key] ?? original(editor.lang, editor.key));
+  marks();
+  search(($<HTMLInputElement>('[data-texts-search]')).value);
 }
 
 export function initTexts(after: () => Promise<void>) {
   $('[data-texts]').addEventListener('input', touch);
+  $('[data-texts]').addEventListener('input', marks);
+  $('[data-texts]').addEventListener('click', () => setTimeout(marks));
+  $<HTMLInputElement>('[data-texts-search]').addEventListener('input', (e) => search((e.target as HTMLInputElement).value));
   $('[data-save-texts]').addEventListener('click', () =>
     void act(async () => {
       // parte do que já estava gravado, para não perder mudanças em textos que esta tela não mostra
       const out = structuredClone(saved);
-      for (const { key, lang, get } of editors) {
-        const value = get();
-        const blank = value === '';
+      for (const editor of editors) {
         // caixa vazia = volta o original; numa lista de itens, vazio de verdade (a seção some)
-        const cleared = Array.isArray(value) && !value.length && !['about.skills', 'about.timeline'].includes(key);
-        if (blank || cleared || same(value, original(lang, key))) delete out[lang][key];
-        else out[lang][key] = value;
+        const { value, reset } = effective(editor);
+        if (reset) delete out[editor.lang][editor.key];
+        else out[editor.lang][editor.key] = value;
       }
       await publish('Painel: atualiza os textos', [await jsonFile(TEXTS, out)], after);
     }),

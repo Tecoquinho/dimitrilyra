@@ -10,9 +10,9 @@ const source = projects.find((p) => p.id === site.processWork) ?? projects[0];
 const src = source ? await imageUrl(source.data.cover, 1920) : '';
 ---
 
-<section class="process" data-process data-src={src}>
+<section class="process" data-process data-src={src} aria-roledescription="carousel" aria-label={ui.title}>
   <div class="process-stick">
-    <div class="process-media">
+    <div class="process-media" data-swipe>
       <img src={src} alt={ui.line} loading="lazy" decoding="async" />
       <canvas data-process-canvas aria-hidden="true"></canvas>
     </div>
@@ -22,15 +22,21 @@ const src = source ? await imageUrl(source.data.cover, 1920) : '';
     </div>
     <div class="process-head">
       <h2 class="display">{ui.title}</h2>
-      <p class="mono">{ui.step} <span data-step>00</span>/50</p>
+      <p class="mono">{ui.step} <span data-step>01</span>/{String(ui.stages.length).padStart(2, '0')}</p>
     </div>
+    <button type="button" class="process-arrow to-prev" data-prev aria-label={lang === 'pt' ? 'Etapa anterior' : 'Previous stage'}>‹</button>
+    <button type="button" class="process-arrow to-next" data-next aria-label={lang === 'pt' ? 'Próxima etapa' : 'Next stage'}>›</button>
     <ol class="process-steps">
       {ui.stages.map(([name, text], i) => (
         <li data-stage={i} class={i === 0 ? 'on' : undefined}>
-          <h3>{name}</h3>
-          <p>{text}</p>
+          <button type="button" aria-current={i === 0 ? 'true' : 'false'}>
+            <span class="num mono">{String(i + 1).padStart(2, '0')}</span>
+            <strong class="name">{name}</strong>
+            <span class="desc">{text}</span>
+          </button>
         </li>
       ))}
     </ol>
+    <p class="process-note" data-note aria-live="polite">{ui.stages[0]?.[1]}</p>
   </div>
 </section>

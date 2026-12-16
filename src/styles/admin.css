@@ -165,3 +165,17 @@ video.preview.wide { width: 100%; max-width: 28rem; aspect-ratio: 16 / 9; backgr
 
 .video-item { padding: 0.8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); border-left-width: 1px; }
 .video-item .hint { flex-basis: 100%; }
+
+/* textos do site */
+.howto { margin: 0.6rem 0 0.9rem 1.2rem; display: grid; gap: 0.3rem; color: #d9d2c6; }
+.howto li::marker { color: var(--signal); font-weight: 700; }
+.badge { display: inline-block; margin-left: 0.5rem; padding: 0.05rem 0.55rem; border-radius: 999px; font-size: 0.7rem; font-weight: 650; letter-spacing: 0.02em; background: var(--signal-soft); color: var(--signal); border: 1px solid rgba(255, 90, 46, 0.4); vertical-align: middle; }
+.count { margin-left: 0.6rem; padding: 0.05rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: var(--signal-soft); color: var(--signal); }
+input.search { margin: 0.4rem 0 0.4rem; max-width: 32rem; }
+[data-texts] { margin-top: 0.6rem; }
+[data-texts] details > .where { margin-bottom: 0.4rem; }
+[data-texts] details > .where a { color: var(--signal); white-space: nowrap; }
+[data-texts] fieldset.edited { border-color: rgba(255, 90, 46, 0.45); }
+.field-hint { grid-column: 1 / -1; margin: -0.2rem 0 0.2rem; }
+.col .reset { white-space: nowrap; }
+.hint .badge { margin-left: 0; }
