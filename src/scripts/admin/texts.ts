@@ -1,16 +1,17 @@
 // Aba "Textos": tudo o que está escrito no site, em português e inglês.
 // Só o que for diferente do original é gravado, em src/data/texts.json.
 import { defaults, type Lang } from '../../i18n/ui';
-import { $, act, button, h, jsonFile, publish, read, touch, TEXTS } from './core';
+import { $, act, button, CONFIG, h, jsonFile, publish, read, touch, TEXTS } from './core';
+import { config } from './settings';
 import { rows, type Column } from './widgets';
 
 /** text: uma linha; long: várias; lines: um item por linha; paragraphs: separados por linha em branco. */
 type Kind = 'text' | 'long' | 'lines' | 'paragraphs' | 'rows';
-type Field = { key: string; label: string; kind?: Kind; columns?: Column[]; fixed?: boolean; add?: string; hint?: string };
+type Field = { key: string; label: string; kind?: Kind; columns?: Column[]; fixed?: boolean; add?: string; hint?: string; section?: string };
 type Page = 'home' | 'portfolio' | 'about' | 'contact';
 type Group = { title: string; where: string; page: Page; fields: Field[] };
 
-const f = (key: string, label: string, kind: Kind = 'text', hint?: string): Field => ({ key, label, kind, ...(hint ? { hint } : {}) });
+const f = (key: string, label: string, kind: Kind = 'text', hint?: string, section?: string): Field => ({ key, label, kind, ...(hint ? { hint } : {}), ...(section ? { section } : {}) });
 const pair: Column[] = [{ label: 'Nome' }, { label: 'Texto', long: true, grow: 2 }];
 
 const GROUPS: Group[] = [
@@ -53,17 +54,18 @@ const GROUPS: Group[] = [
       f('about.title', 'Título da página'),
       f('about.lead', 'Frase de abertura', 'long'),
       f('about.body', 'Sua apresentação (deixe uma linha em branco entre os parágrafos)', 'paragraphs'),
-      f('about.craft', 'Título das especialidades'),
-      { key: 'about.skills', label: 'Especialidades', kind: 'rows', columns: pair, add: '+ Especialidade' },
-      f('about.path', 'Título da trajetória'),
+      f('about.craft', 'Habilidades: título da seção', 'text', undefined, 'skills'),
+      { key: 'about.skills', label: 'Habilidades (uma por linha)', kind: 'rows', columns: pair, add: '+ Habilidade', section: 'skills' },
+      f('about.path', 'Formação e trajetória: título da seção', 'text', undefined, 'timeline'),
       {
         key: 'about.timeline',
-        label: 'Trajetória (sem nenhum item num idioma, a seção some nele)',
+        label: 'Formação, cargos e marcos (um por linha)',
         kind: 'rows',
-        columns: [{ label: 'Ano', grow: 0 }, { label: 'Função ou marco' }, { label: 'Descrição', long: true, grow: 2 }],
-        add: '+ Item',
+        columns: [{ label: 'Ano', grow: 0 }, { label: 'Formação, cargo ou marco' }, { label: 'Descrição', long: true, grow: 2 }],
+        add: '+ Formação ou marco',
+        section: 'timeline',
       },
-      f('about.tools', 'Título das ferramentas'),
+      f('about.tools', 'Ferramentas: título da seção', 'text', 'A lista das ferramentas fica em Ajustes.', 'tools'),
       f('about.toolsNote', 'Observação sobre as ferramentas (só no modo demonstração)'),
       f('about.portraitAlt', 'Descrição do retrato (para leitores de tela)'),
     ],
@@ -181,10 +183,11 @@ const original = (lang: Lang, key: string) => key.split('.').reduce((n: any, k) 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 type Editor = { key: string; lang: Lang; set: (value: any) => void; get: () => unknown };
-type FieldView = { field: Field; fieldset: HTMLElement; badge: HTMLElement };
+type FieldView = { field: Field; fieldset: HTMLElement; badge: HTMLElement; shown?: HTMLInputElement };
 type GroupView = { group: Group; details: HTMLDetailsElement; count: HTMLElement; fields: FieldView[] };
 let editors: Editor[] = [];
 let views: GroupView[] = [];
+const SECTION_NAMES: Record<string, string> = { skills: 'Habilidades', timeline: 'Formação e trajetória', tools: 'Ferramentas' };
 
 /** Listas que podem ficar vazias de propósito (a seção some do site). */
 const MAY_BE_EMPTY = ['about.skills', 'about.timeline'];
@@ -253,14 +256,24 @@ function draw() {
     const fields = group.fields.map((field): FieldView => {
       const badge = h('span', { class: 'badge' }, 'alterado');
       badge.hidden = true;
+      // as seções da página Sobre podem ser escondidas: o texto fica guardado, só não aparece no site
+      let shown: HTMLInputElement | undefined;
+      const toggle: HTMLElement[] = [];
+      if (field.section && (field.kind === 'rows' || field.section === 'tools')) {
+        shown = h('input', { type: 'checkbox' });
+        shown.dataset.section = field.section;
+        shown.checked = !config.hideSections.includes(field.section);
+        toggle.push(h('label', { class: 'check show-section' }, shown, `Mostrar a seção "${SECTION_NAMES[field.section]}" no site`));
+      }
       const fieldset = h(
         'fieldset',
         {},
         h('legend', {}, field.label, badge),
+        ...toggle,
         ...(field.hint ? [h('p', { class: 'hint field-hint' }, field.hint)] : []),
         ...langs.map(([lang, name]) => column(field, lang, name)),
       );
-      return { field, fieldset, badge };
+      return { field, fieldset, badge, ...(shown ? { shown } : {}) };
     });
     const details = h('details', {}, summary, h('p', { class: 'hint where' }, group.where, ' ', link), ...fields.map((v) => v.fieldset));
     return { group, details, count, fields };
@@ -274,9 +287,10 @@ function marks() {
   for (const view of views) {
     let changed = 0;
     for (const item of view.fields) {
-      const edited = editors.some((e) => e.key === item.field.key && !effective(e).reset);
+      const edited = editors.some((e) => e.key === item.field.key && !effective(e).reset) || Boolean(item.shown && !item.shown.checked);
       item.badge.hidden = !edited;
       item.fieldset.classList.toggle('edited', edited);
+      item.fieldset.classList.toggle('off', Boolean(item.shown && !item.shown.checked));
       if (edited) changed++;
     }
     view.count.hidden = !changed;
@@ -313,6 +327,9 @@ export async function loadTexts() {
   const data = JSON.parse((await read(TEXTS)) ?? '{}');
   saved = { pt: data.pt ?? {}, en: data.en ?? {} };
   for (const editor of editors) editor.set(saved[editor.lang][editor.key] ?? original(editor.lang, editor.key));
+  for (const view of views) {
+    for (const item of view.fields) if (item.shown) item.shown.checked = !config.hideSections.includes(item.field.section!);
+  }
   marks();
   search(($<HTMLInputElement>('[data-texts-search]')).value);
 }
@@ -332,7 +349,13 @@ export function initTexts(after: () => Promise<void>) {
         if (reset) delete out[editor.lang][editor.key];
         else out[editor.lang][editor.key] = value;
       }
-      await publish('Painel: atualiza os textos', [await jsonFile(TEXTS, out)], after);
+      // o que está marcado para esconder vai para os ajustes do site
+      const hidden = views.flatMap((v) => v.fields.flatMap((item) => (item.shown && !item.shown.checked ? [item.field.section!] : [])));
+      const changes = [await jsonFile(TEXTS, out)];
+      if (JSON.stringify([...hidden].sort()) !== JSON.stringify([...config.hideSections].sort())) {
+        changes.push(await jsonFile(CONFIG, { ...config, hideSections: hidden }));
+      }
+      await publish('Painel: atualiza os textos', changes, after);
     }),
   );
 }

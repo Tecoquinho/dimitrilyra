@@ -22,7 +22,7 @@ const ui = t(lang);
   </div>
 </section>
 
-{ui.about.skills.length > 0 && (
+{!site.hideSections.includes('skills') && ui.about.skills.length > 0 && (
   <section class="wrap block">
     <h2 class="label mono">{ui.about.craft}</h2>
     <ul class="skills">
@@ -33,7 +33,7 @@ const ui = t(lang);
   </section>
 )}
 
-{ui.about.timeline.length > 0 && (
+{!site.hideSections.includes('timeline') && ui.about.timeline.length > 0 && (
   <section class="wrap block">
     <h2 class="label mono">{ui.about.path}</h2>
     <ol class="timeline">
@@ -44,7 +44,7 @@ const ui = t(lang);
   </section>
 )}
 
-{site.tools.length > 0 && (
+{!site.hideSections.includes('tools') && site.tools.length > 0 && (
   <section class="wrap block">
     <h2 class="label mono">{ui.about.tools}</h2>
     <ul class="tools">

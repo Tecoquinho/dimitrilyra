@@ -179,3 +179,7 @@ input.search { margin: 0.4rem 0 0.4rem; max-width: 32rem; }
 .field-hint { grid-column: 1 / -1; margin: -0.2rem 0 0.2rem; }
 .col .reset { white-space: nowrap; }
 .hint .badge { margin-left: 0; }
+
+.show-section { grid-column: 1 / -1; padding: 0.5rem 0.8rem; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--panel); color: var(--bone); }
+[data-texts] fieldset.off .col { opacity: 0.45; }
+[data-texts] fieldset.off .show-section { border-color: rgba(255, 90, 46, 0.5); }

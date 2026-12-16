@@ -4,6 +4,8 @@ import data from '../data/config.json';
 
 export const site = {
   ...data,
+  /** Seções da página Sobre escondidas pelo painel: 'skills', 'timeline' ou 'tools'. */
+  hideSections: (data.hideSections ?? []) as string[],
   // a função e a assinatura, em cada idioma, ficam em src/i18n/ui.ts (textos do painel)
 
   /** Repositório onde o painel grava as mudanças. */
