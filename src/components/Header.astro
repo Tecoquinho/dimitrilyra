@@ -11,7 +11,7 @@ interface Props {
 const { lang, page, slug } = Astro.props;
 const ui = t(lang);
 const names: Record<Lang, string> = { pt: 'Português (Brasil)', en: 'English (US)' };
-const items = ['portfolio', 'experiments', 'about', 'contact'] as const;
+const items = ['portfolio', 'about', 'contact'] as const;
 ---
 
 <header class="top">

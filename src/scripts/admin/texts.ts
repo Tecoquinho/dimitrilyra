@@ -7,7 +7,7 @@ import { rows, type Column } from './widgets';
 /** text: uma linha; long: várias; lines: um item por linha; paragraphs: separados por linha em branco. */
 type Kind = 'text' | 'long' | 'lines' | 'paragraphs' | 'rows';
 type Field = { key: string; label: string; kind?: Kind; columns?: Column[]; fixed?: boolean; add?: string; hint?: string };
-type Page = 'home' | 'portfolio' | 'experiments' | 'about' | 'contact';
+type Page = 'home' | 'portfolio' | 'about' | 'contact';
 type Group = { title: string; where: string; page: Page; fields: Field[] };
 
 const f = (key: string, label: string, kind: Kind = 'text', hint?: string): Field => ({ key, label, kind, ...(hint ? { hint } : {}) });
@@ -129,12 +129,6 @@ const GROUPS: Group[] = [
     ],
   },
   {
-    title: 'Experimentos',
-    where: 'A página de experimentos, a folha de contato com testes.',
-    page: 'experiments',
-    fields: [f('experiments.title', 'Título da página'), f('experiments.intro', 'Frase de abertura', 'long')],
-  },
-  {
     title: 'Abertura e claquete',
     where: 'A claquete que abre o site, antes da página inicial.',
     page: 'home',
@@ -162,7 +156,6 @@ const GROUPS: Group[] = [
     fields: [
       f('tagline', 'Assinatura curta no topo'),
       f('nav.portfolio', 'Menu: portfólio'),
-      f('nav.experiments', 'Menu: experimentos'),
       f('nav.about', 'Menu: sobre'),
       f('nav.contact', 'Menu: contato'),
       f('menu', 'Botão do menu no celular'),

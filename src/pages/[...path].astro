@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import Home from '../views/Home.astro';
 import Portfolio from '../views/Portfolio.astro';
 import Project from '../views/Project.astro';
-import Experiments from '../views/Experiments.astro';
 import About from '../views/About.astro';
 import Contact from '../views/Contact.astro';
 import { langs, pages, pathOf, t, tx, type Lang, type Page } from '../i18n/ui';
@@ -26,7 +25,7 @@ const ui = t(lang);
 const project = slug ? (await getProjects()).find((p) => p.id === slug) : undefined;
 const title = project ? tx(project.data.title, lang) : page === 'home' ? undefined : ui.nav[page];
 const description = project ? tx(project.data.description, lang) : undefined;
-const View = { home: Home, portfolio: Portfolio, experiments: Experiments, about: About, contact: Contact }[page];
+const View = { home: Home, portfolio: Portfolio, about: About, contact: Contact }[page];
 ---
 
 <Base lang={lang} page={page} slug={slug} title={title} description={description}>

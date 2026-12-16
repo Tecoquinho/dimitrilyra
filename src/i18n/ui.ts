@@ -2,15 +2,15 @@ import config from '../data/config.json';
 import overrides from '../data/texts.json';
 
 export type Lang = 'pt' | 'en';
-export type Page = 'home' | 'portfolio' | 'experiments' | 'about' | 'contact';
+export type Page = 'home' | 'portfolio' | 'about' | 'contact';
 export type Text = { pt: string; en?: string | undefined };
 
 export const langs: Lang[] = ['pt', 'en'];
-export const pages: Page[] = ['home', 'portfolio', 'experiments', 'about', 'contact'];
+export const pages: Page[] = ['home', 'portfolio', 'about', 'contact'];
 
 const slugs: Record<Lang, Record<Page, string>> = {
-  pt: { home: '', portfolio: 'portfolio', experiments: 'experimentos', about: 'sobre', contact: 'contato' },
-  en: { home: 'en', portfolio: 'en/work', experiments: 'en/experiments', about: 'en/about', contact: 'en/contact' },
+  pt: { home: '', portfolio: 'portfolio', about: 'sobre', contact: 'contato' },
+  en: { home: 'en', portfolio: 'en/work', about: 'en/about', contact: 'en/contact' },
 };
 
 // '' na raiz do domínio; '/nome-do-repositorio' num endereço do tipo usuario.github.io/nome-do-repositorio
@@ -33,7 +33,7 @@ export const tx = (value: Text, lang: Lang) => value[lang] || value.pt;
 /** Textos originais. As mudanças feitas no painel ficam em src/data/texts.json. */
 export const defaults = {
   pt: {
-    nav: { portfolio: 'Portfólio', experiments: 'Experimentos', about: 'Sobre', contact: 'Contato' },
+    nav: { portfolio: 'Portfólio', about: 'Sobre', contact: 'Contato' },
     menu: 'Menu',
     close: 'Fechar',
     tv: { home: 'Início', sound: 'Som da TV' },
@@ -115,10 +115,6 @@ export const defaults = {
       prev: 'Anterior',
       forward: 'Próxima',
     },
-    experiments: {
-      title: 'Experimentos',
-      intro: 'Folha de contato: testes de luz, continuidade, movimento e erro. O que ainda não virou trabalho.',
-    },
     about: {
       title: 'Sobre',
       lead: 'A inteligência artificial é a câmera. A direção continua sendo humana.',
@@ -173,7 +169,7 @@ export const defaults = {
     notFound: { title: 'Cena cortada', text: 'Esta página não existe ou mudou de lugar.', back: 'Voltar ao início' },
   },
   en: {
-    nav: { portfolio: 'Work', experiments: 'Experiments', about: 'About', contact: 'Contact' },
+    nav: { portfolio: 'Work', about: 'About', contact: 'Contact' },
     menu: 'Menu',
     close: 'Close',
     tv: { home: 'Home', sound: 'TV sound' },
@@ -254,10 +250,6 @@ export const defaults = {
       open: 'Enlarge image',
       prev: 'Previous',
       forward: 'Next',
-    },
-    experiments: {
-      title: 'Experiments',
-      intro: 'A contact sheet: tests in light, continuity, motion and error. What has not turned into a project yet.',
     },
     about: {
       title: 'About',

@@ -20,7 +20,7 @@ Tudo o que está no site hoje é **demonstrativo**: os projetos, as marcas, as i
 
 Tudo isso se faz pelo painel (`/admin/`, explicado no fim deste arquivo):
 
-- [ ] Trocar os projetos e experimentos pelos seus (aba **Trabalhos** e aba **Experimentos**).
+- [ ] Trocar os projetos pelos seus (aba **Trabalhos**).
 - [ ] Preencher e-mail, WhatsApp, redes e showreel (aba **Ajustes**).
 - [ ] Trocar o retrato e a imagem de compartilhamento (aba **Ajustes**).
 - [ ] Revisar os textos e a trajetória, nos dois idiomas (aba **Textos do site**), e as ferramentas (aba **Ajustes**).
@@ -47,7 +47,6 @@ Para apagar um projeto, apague a pasta. Imagens em JPG ou PNG grandes (até uns 
 
 A seção "Do roteiro ao quadro" usa a capa do projeto escolhido em **Ajustes** no painel (`processWork`).
 
-**Experimentos** funcionam do mesmo jeito, em `src/content/experiments/`: uma pasta com `index.md` e `capa.jpg`.
 
 **Vídeos:** hospede no Vimeo ou YouTube e cole o link. Para um loop mudo na capa, coloque um MP4 curto e leve em `public/videos/` e informe em `showreel.loop`.
 

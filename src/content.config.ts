@@ -34,17 +34,4 @@ const projects = defineCollection({
     }),
 });
 
-const experiments = defineCollection({
-  loader: glob({ pattern: '*/index.md', base: './src/content/experiments', generateId: folderId }),
-  schema: ({ image }) =>
-    z.object({
-      title: text,
-      date: z.string(),
-      order: z.number().default(100),
-      draft: z.boolean().default(false),
-      cover: image(),
-      note: text,
-    }),
-});
-
-export const collections = { projects, experiments };
+export const collections = { projects };

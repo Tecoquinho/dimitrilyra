@@ -29,7 +29,7 @@ const tabs = [
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
     <title>Painel — {site.name}</title>
   </head>
-  <body data-repo={site.repo} data-site={route('pt', 'home')} data-server={server} data-pages={JSON.stringify(Object.fromEntries(('home portfolio experiments about contact').split(' ').map((page) => [page, route('pt', page as Page)])))}>
+  <body data-repo={site.repo} data-site={route('pt', 'home')} data-server={server} data-pages={JSON.stringify(Object.fromEntries(('home portfolio about contact').split(' ').map((page) => [page, route('pt', page as Page)])))}>
     <header class="bar">
       <strong>Painel · {site.name}</strong>
       <div>
