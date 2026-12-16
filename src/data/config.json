@@ -10,9 +10,11 @@
     "vimeo": "https://vimeo.com/user266909529",
     "linkedin": "https://www.linkedin.com/in/dimitri-lyra-rodrigues/"
   },
-  "showreel": "",
+  "showreel": "https://pub-1b4e507da1974350bfc6e5cacfabf8f8.r2.dev/mxqp6c08-dimitri-lyra-reel-2026-sem-contracapa-4k.mp4",
   "processWork": "",
-  "showreels": [],
+  "showreels": [
+    "https://pub-1b4e507da1974350bfc6e5cacfabf8f8.r2.dev/mxqp6c08-dimitri-lyra-reel-2026-sem-contracapa-4k.mp4"
+  ],
   "tools": [],
   "hideSections": [],
   "categories": [
