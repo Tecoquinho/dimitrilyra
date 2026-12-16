@@ -33,7 +33,7 @@ const first = projects[0];
     <h1 class="name">{site.name.split(' ').map((word, i) => <Fragment>{i > 0 && ' '}<span>{word}</span></Fragment>)}</h1>
     <p class="role"><strong>{ui.role}</strong> <em class="serif">{ui.focus}</em></p>
     <div class="reel-actions">
-      <button type="button" class="btn solid" data-video={site.showreel.video} data-empty={ui.reel.empty}>▶ {ui.reel.watch}</button>
+      <button type="button" class="btn solid" data-video={site.showreel.video} data-empty={ui.reel.empty} data-notice-title={ui.reel.noticeTitle} data-notice={ui.reel.notice} data-notice-ok={ui.reel.noticeOk}>▶ {ui.reel.watch}</button>
       {!site.showreel.loop && <p class="hint mono">{ui.reel.lens}</p>}
     </div>
   </div>

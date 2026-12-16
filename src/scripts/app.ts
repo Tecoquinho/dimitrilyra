@@ -494,33 +494,61 @@ function modal(signal: AbortSignal) {
       () => {
         const link = b.dataset.video ?? '';
         const src = embedUrl(link);
-        const node = document.createElement(src ? 'iframe' : isVideoFile(link) ? 'video' : 'p');
-        if (node instanceof HTMLVideoElement) {
-          node.src = link;
-          node.controls = true;
-          node.autoplay = true;
-          node.playsInline = true;
-          node.title = 'Showreel';
-        } else if (node instanceof HTMLIFrameElement) {
-          node.src = src;
-          node.allow = 'autoplay; fullscreen; picture-in-picture';
-          node.title = 'Showreel';
-        } else {
-          node.className = 'serif';
-          node.textContent = b.dataset.empty ?? '';
+        const kind = src ? 'iframe' : isVideoFile(link) ? 'video' : 'p';
+        // o vídeo só começa a carregar quando entra na janela
+        const build = () => {
+          const node = document.createElement(kind);
+          if (node instanceof HTMLVideoElement) {
+            node.src = link;
+            node.controls = true;
+            node.autoplay = true;
+            node.playsInline = true;
+            node.title = 'Showreel';
+            // sem o botão de baixar e sem o menu do botão direito (não impede quem sabe, só tira o caminho fácil)
+            node.setAttribute('controlslist', 'nodownload noremoteplayback');
+            node.disablePictureInPicture = true;
+            node.addEventListener('contextmenu', (e) => e.preventDefault());
+          } else if (node instanceof HTMLIFrameElement) {
+            node.src = src;
+            node.allow = 'autoplay; fullscreen; picture-in-picture';
+            node.title = 'Showreel';
+          } else {
+            node.className = 'serif';
+            node.textContent = b.dataset.empty ?? '';
+          }
+          // enquanto o vídeo não chega, mostra o carregando em vez de um player vazio
+          if (node instanceof HTMLVideoElement || node instanceof HTMLIFrameElement) {
+            stage.classList.add('loading');
+            const ready = () => stage.classList.remove('loading');
+            node.addEventListener(node instanceof HTMLVideoElement ? 'loadeddata' : 'load', ready, { once: true });
+            node.addEventListener('error', ready, { once: true });
+          }
+          return node;
+        };
+        if (kind !== 'p' && b.dataset.notice) {
+          // aviso de direitos antes de começar
+          const box = document.createElement('div');
+          box.className = 'notice';
+          const title = document.createElement('h2');
+          title.textContent = b.dataset.noticeTitle ?? '';
+          const text = document.createElement('p');
+          text.textContent = b.dataset.notice;
+          const ok = document.createElement('button');
+          ok.type = 'button';
+          ok.className = 'btn solid';
+          ok.textContent = b.dataset.noticeOk ?? 'OK';
+          ok.addEventListener('click', () => stage.replaceChildren(build()));
+          box.append(title, text, ok);
+          open(box, false);
+          ok.focus();
+          return;
         }
-        // enquanto o vídeo não chega, mostra o carregando em vez de um player vazio
-        if (node instanceof HTMLVideoElement || node instanceof HTMLIFrameElement) {
-          stage.classList.add('loading');
-          const ready = () => stage.classList.remove('loading');
-          node.addEventListener(node instanceof HTMLVideoElement ? 'loadeddata' : 'load', ready, { once: true });
-          node.addEventListener('error', ready, { once: true });
-        }
-        open(node, false);
+        open(build(), false);
       },
       { signal },
     ),
   );
+  stage.addEventListener('contextmenu', (e) => e.target instanceof HTMLVideoElement && e.preventDefault(), { signal });
 
   $('[data-modal-close]', dialog)!.addEventListener('click', () => dialog.close(), { signal });
   $('[data-modal-prev]', dialog)!.addEventListener('click', () => show(current - 1), { signal });

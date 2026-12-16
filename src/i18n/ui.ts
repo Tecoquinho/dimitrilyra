@@ -67,6 +67,9 @@ export const defaults = {
       frame: 'Quadro',
       lens: 'Passe o cursor para ver a estrutura da cena',
       empty: 'O showreel chega em breve.',
+      noticeTitle: 'Aviso',
+      notice: 'Material protegido por direitos autorais. Todos os direitos reservados ao autor. É proibida a venda, a cópia, a reprodução e o uso comercial deste vídeo sem autorização por escrito.',
+      noticeOk: 'Entendi, assistir',
     },
     home: {
       statement: 'Transformo roteiros, briefings e referências em cenas com linguagem de cinema.',
@@ -203,6 +206,9 @@ export const defaults = {
       frame: 'Frame',
       lens: 'Move your cursor to see the structure of the scene',
       empty: 'The showreel is coming soon.',
+      noticeTitle: 'Notice',
+      notice: 'Protected by copyright. All rights reserved to the author. Selling, copying, reproducing or using this video commercially without written permission is prohibited.',
+      noticeOk: 'I understand, watch',
     },
     home: {
       statement: 'I turn scripts, briefs and references into scenes that speak the language of cinema.',
