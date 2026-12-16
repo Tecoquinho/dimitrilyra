@@ -197,3 +197,14 @@ input.search { margin: 0.4rem 0 0.4rem; max-width: 32rem; }
 .overlay-warn { color: #e3c28b; font-size: 0.85rem; }
 .overlay-card button { margin-top: 0.4rem; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } .meter span { transition: none; } }
+
+/* lista de showreels */
+.reels { list-style: none; margin: 0.6rem 0; padding: 0; display: grid; gap: 0.5rem; }
+.reels li { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 0.8rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--panel); }
+.reels li.on { border-color: var(--signal); background: var(--signal-soft); }
+.reels input[type='radio'], .reels input[type='checkbox'] { width: 1.15rem; height: 1.15rem; accent-color: var(--signal); }
+.reels .name { overflow-wrap: anywhere; font-size: 0.92rem; }
+.reels .name small { display: block; color: var(--mute); font-size: 0.78rem; }
+.reels .tag { font-size: 0.72rem; color: var(--signal); font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
+.reels a { color: var(--mute); font-size: 0.85rem; }
+.row-actions { display: flex; gap: 0.6rem; justify-content: flex-end; }
