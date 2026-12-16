@@ -177,20 +177,20 @@ function intro(signal: AbortSignal) {
     started = true;
     el.classList.add('clap');
     if (sound) clack();
-    at(600, () => {
+    at(500, () => {
       el.classList.add('static');
       stopSnow = snow($<HTMLCanvasElement>('canvas', el)!);
       if (sound) hiss(1.7);
     });
-    at(1700, () => {
+    at(1200, () => {
       el.classList.add('tune');
       root.classList.add('intro-done');
       document.body.classList.add('tuning');
     });
-    at(2600, finish);
+    at(2100, finish);
   };
 
-  at(2800, () => start(false));
+  at(600, () => start(false));
   $('[data-intro-clap]', el)!.addEventListener('click', () => start(true), { signal });
   $('[data-intro-skip]', el)!.addEventListener('click', finish, { signal });
   window.addEventListener('keydown', (e) => e.key === 'Escape' && finish(), { signal });
