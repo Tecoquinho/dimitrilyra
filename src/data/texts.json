@@ -1,4 +1,35 @@
 {
-  "pt": {},
-  "en": {}
+  "pt": {
+    "about.body": [
+      "Sou Dimitri Lyra, nascido em Cabo Frio (RJ) e atualmente vivo na cidade do Rio de Janeiro. Trabalho com inteligência artificial generativa aplicada ao audiovisual e à publicidade.",
+      "Crio imagens e animações a partir de ideias, roteiros, briefings e referências visuais, desenvolvendo projetos para produtoras, agências, marcas e empreendedores.",
+      "Gosto de explorar diferentes linguagens visuais, do realismo ao surrealismo, sempre com um olhar cinematográfico. Em cada projeto, dedico especial atenção à composição, à iluminação, aos movimentos de câmera e à continuidade dos personagens e cenários entre um plano e outro.",
+      "Tem uma ideia em mente? Vamos bater um papo e transformar essa ideia em um projeto incrível juntos."
+    ],
+    "about.timeline": [
+      [
+        "2025 - 2026",
+        "Maverick",
+        "Atuei na equipe de criação da Maverick, participando de projetos incríveis e com um enorme aprendizado.\nDesde a geração de imagens até o frame final, tudo passava pelo setor de criação."
+      ],
+      [
+        "2026 - Presente",
+        "Post It VFX",
+        "Atualmente, integro como freelancer o time de AI da Post It.\nDesde cenas 100% em AI como backgrounds, com uma direção criativa e detalhada."
+      ],
+      [
+        "Ano",
+        "Formação ou marco",
+        "Espaço para cursos, prêmios ou o começo com IA."
+      ]
+    ]
+  },
+  "en": {
+    "about.body": [
+      "I’m Dimitri Lyra, born in Cabo Frio, Brazil, and now based in Rio de Janeiro. I work with generative AI in film and advertising.",
+      "I create images and animations from ideas, scripts, creative briefs, and visual references, working with production companies, agencies, brands, and entrepreneurs.",
+      "I enjoy exploring different visual styles, from realism to surrealism, always through a cinematic lens. In every project, I pay close attention to composition, lighting, camera movement, and the continuity of characters and environments from one shot to the next.",
+      "Have an idea in mind? Let’s chat and turn it into something incredible together."
+    ]
+  }
 }
