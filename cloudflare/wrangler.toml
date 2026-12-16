@@ -6,3 +6,9 @@ compatibility_date = "2026-01-01"
 [vars]
 REPO = "Tecoquinho/dimitrilyra"
 ALLOWED_ORIGIN = "https://dimitrilyra.vercel.app"
+VIDEOS_URL = "https://pub-1b4e507da1974350bfc6e5cacfabf8f8.r2.dev"
+
+# vídeos grandes enviados pelo painel
+[[r2_buckets]]
+binding = "VIDEOS"
+bucket_name = "dimitri-videos"
