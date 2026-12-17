@@ -16,6 +16,7 @@ const labels = {
   copyFail: ui.copyFail,
   needName: ui.need_name,
 };
+const chat = site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(ui.chatMsg)}` : '';
 ---
 
 <section class="page-head wrap">
@@ -24,25 +25,49 @@ const labels = {
 </section>
 
 <section class="wrap">
+  <div class="chat">
+    <div>
+      <h2>{ui.chat}</h2>
+      <p>{ui.chatText}</p>
+    </div>
+    {chat ? (
+      <a class="btn solid chat-btn" href={chat} target="_blank" rel="noopener">{ui.chat} ↗</a>
+    ) : (
+      <p class="mono">{ui.pending}</p>
+    )}
+  </div>
+</section>
+
+<section class="wrap block">
+  <h2 class="label mono">{ui.quoteTitle}</h2>
+  <p class="serif quote-text">{ui.quoteText}</p>
   <form class="brief" data-brief data-labels={JSON.stringify(labels)} data-email={site.email} data-whatsapp={site.whatsapp} novalidate>
-    <p>
-      {ui.hello}
-      <input name="name" autocomplete="name" placeholder={ui.namePh} aria-label={ui.namePh} />,
-      {ui.from}
-      <input name="company" autocomplete="organization" placeholder={ui.companyPh} aria-label={ui.companyPh} />.
-      {ui.need}
-      <select name="type" aria-label={ui.need}>
-        {ui.types.map((o) => <option>{o}</option>)}
-      </select>
-      {ui.when}
-      <select name="when" aria-label={ui.when}>
-        {ui.deadlines.map((o) => <option>{o}</option>)}
-      </select>.
-    </p>
-    <label>
-      <span class="mono">{ui.scene}</span>
-      <textarea name="scene" rows="4" placeholder={ui.scenePh}></textarea>
-    </label>
+    <div class="brief-grid">
+      <label>
+        <span class="mono">{ui.nameLabel}</span>
+        <input name="name" autocomplete="name" placeholder={ui.namePh} />
+      </label>
+      <label>
+        <span class="mono">{ui.companyLabel}</span>
+        <input name="company" autocomplete="organization" placeholder={ui.companyPh} />
+      </label>
+      <label>
+        <span class="mono">{ui.typeLabel}</span>
+        <select name="type">
+          {ui.types.map((o) => <option>{o}</option>)}
+        </select>
+      </label>
+      <label>
+        <span class="mono">{ui.whenLabel}</span>
+        <select name="when">
+          {ui.deadlines.map((o) => <option>{o}</option>)}
+        </select>
+      </label>
+      <label class="wide">
+        <span class="mono">{ui.scene}</span>
+        <textarea name="scene" rows="4" placeholder={ui.scenePh}></textarea>
+      </label>
+    </div>
     <div class="brief-actions">
       <button type="button" class="btn solid" data-send="whatsapp" disabled={!site.whatsapp}>{ui.whatsapp}</button>
       <button type="button" class="btn" data-send="email" disabled={!site.email}>{ui.email}</button>
