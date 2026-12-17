@@ -19,12 +19,12 @@ const labels = {
 const chat = site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(ui.chatMsg)}` : '';
 ---
 
-<section class="page-head wrap">
+<section class="page-head wrap contact-page">
   <h1 class="display">{ui.title}</h1>
   <p class="serif">{ui.lead}</p>
 </section>
 
-<section class="wrap">
+<section class="wrap contact-page">
   <div class="chat">
     <div>
       <h2>{ui.chat}</h2>
@@ -38,7 +38,7 @@ const chat = site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${encodeURICom
   </div>
 </section>
 
-<section class="wrap block">
+<section class="wrap block contact-page">
   <h2 class="label mono">{ui.quoteTitle}</h2>
   <p class="serif quote-text">{ui.quoteText}</p>
   <form class="brief" data-brief data-labels={JSON.stringify(labels)} data-email={site.email} data-whatsapp={site.whatsapp} novalidate>
@@ -77,7 +77,7 @@ const chat = site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${encodeURICom
   </form>
 </section>
 
-<section class="wrap block">
+<section class="wrap block contact-page">
   <h2 class="label mono">{ui.direct}</h2>
   <Socials lang={lang} />
 </section>

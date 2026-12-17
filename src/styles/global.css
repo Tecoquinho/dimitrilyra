@@ -475,3 +475,21 @@ html > .channel { inset: var(--tv-t) var(--tv-r) var(--tv-b) var(--tv-l); z-inde
 .modal-stage .notice { display: grid; gap: 1.1rem; justify-items: center; text-align: center; max-width: 34rem; padding: 2rem; }
 .modal-stage .notice h2 { font-family: var(--mono, monospace); font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--signal); }
 .modal-stage .notice p { font-size: 1.15rem; line-height: 1.55; max-width: none; text-align: center; }
+
+/* contato: versão mais compacta */
+.page-head.contact-page { padding-top: clamp(6rem, 10vw, 8rem); padding-bottom: clamp(1.2rem, 3vw, 2rem); }
+.page-head.contact-page h1 { font-size: clamp(1.9rem, 5.2vw, 4.4rem); }
+.page-head.contact-page .serif { font-size: clamp(1.1rem, 1.8vw, 1.5rem); margin-top: 0.7rem; }
+.contact-page .chat { padding: clamp(1rem, 2vw, 1.6rem); gap: 1rem 2rem; }
+.contact-page .chat h2 { font-size: clamp(1.2rem, 2vw, 1.6rem); }
+.contact-page .chat p { margin-top: 0.3rem; font-size: 0.95rem; }
+.contact-page .chat-btn { font-size: 1rem; padding: 0.85rem 1.7rem; }
+.block.contact-page { padding-top: clamp(2rem, 4vw, 3rem); }
+.contact-page .label { margin-bottom: 0.8rem; }
+.contact-page .quote-text { font-size: clamp(1rem, 1.5vw, 1.25rem); margin: 0.3rem 0 1.2rem; }
+.contact-page .brief-grid { gap: 0.9rem 1.2rem; max-width: 42rem; }
+.contact-page .brief label { gap: 0.4rem; }
+.contact-page .brief input, .contact-page .brief select { font-size: 0.95rem; padding: 0.6rem 0.8rem; }
+.contact-page .brief textarea { padding: 0.7rem 0.8rem; font-size: 0.95rem; }
+.contact-page .brief-actions { margin-top: 1rem; }
+.contact-page .brief-actions .btn { padding: 0.65rem 1.2rem; font-size: 0.9rem; }
