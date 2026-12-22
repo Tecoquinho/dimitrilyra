@@ -16,11 +16,21 @@ interface Props {
   slug?: string | undefined;
   title?: string;
   description?: string;
+  /** Endereço (sem o domínio) da imagem de compartilhamento; sem ele, vale a do site. */
+  image?: string;
+  /** Páginas que não devem aparecer no Google (404). */
+  noindex?: boolean;
+  /** Dados estruturados (JSON-LD) desta página. */
+  jsonLd?: object[];
 }
-const { lang, page, slug, title, description } = Astro.props;
+const { lang, page, slug, title, description, image, noindex, jsonLd = [] } = Astro.props;
 const ui = t(lang);
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} | ${ui.role}`;
 const desc = description ?? ui.description;
+const shortDesc = desc.length > 160 ? desc.slice(0, 157).replace(/\s+\S*$/, '') + '…' : desc;
+const pageUrl = site.url ? site.url + route(lang, page, slug) : '';
+const shareImage = site.url ? site.url + (image ?? asset('/og.jpg')) : '';
+const locale = lang === 'pt' ? 'pt_BR' : 'en_US';
 const channel = `CH ${String(pages.indexOf(page) + 1).padStart(2, '0')} · ${title ?? ui.tv.home}`;
 ---
 
@@ -30,17 +40,31 @@ const channel = `CH ${String(pages.indexOf(page) + 1).padStart(2, '0')} · ${tit
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
-    <meta name="description" content={desc} />
+    <meta name="description" content={shortDesc} />
     <meta name="theme-color" content="#0a0908" />
-    {site.demo && <meta name="robots" content="noindex" />}
+    {(site.demo || noindex) ? <meta name="robots" content="noindex" /> : <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1" />}
     <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={asset('/favicon.svg')} />
+    <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={desc} />
+    <meta property="og:description" content={shortDesc} />
     <meta property="og:type" content="website" />
-    {site.url && <meta property="og:image" content={site.url + asset('/og.jpg')} />}
-    {site.url && <link rel="canonical" href={site.url + route(lang, page, slug)} />}
+    <meta property="og:locale" content={locale} />
+    <meta property="og:locale:alternate" content={lang === 'pt' ? 'en_US' : 'pt_BR'} />
+    {pageUrl && <meta property="og:url" content={pageUrl} />}
+    {shareImage && <meta property="og:image" content={shareImage} />}
+    {shareImage && !image && <meta property="og:image:width" content="1200" />}
+    {shareImage && !image && <meta property="og:image:height" content="630" />}
+    {shareImage && <meta property="og:image:alt" content={`${site.name} — ${ui.role}`} />}
+    <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={shortDesc} />
+    {shareImage && <meta name="twitter:image" content={shareImage} />}
+    {pageUrl && <link rel="canonical" href={pageUrl} />}
     {site.url && <link rel="alternate" hreflang="pt-BR" href={site.url + route('pt', page, slug)} />}
     {site.url && <link rel="alternate" hreflang="en" href={site.url + route('en', page, slug)} />}
+    {site.url && <link rel="alternate" hreflang="x-default" href={site.url + route('pt', page, slug)} />}
+    {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />)}
     <ClientRouter />
   </head>
   <body data-page={page} data-channel={channel} class:list={[site.tv && 'tv']}>

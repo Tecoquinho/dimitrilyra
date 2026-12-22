@@ -7,6 +7,8 @@ import About from '../views/About.astro';
 import Contact from '../views/Contact.astro';
 import { langs, pages, pathOf, t, tx, type Lang, type Page } from '../i18n/ui';
 import { getProjects } from '../lib/content';
+import { getImage } from 'astro:assets';
+import { site } from '../config/site';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -24,10 +26,54 @@ const { lang, page, slug } = Astro.props as { lang: Lang; page: Page; slug?: str
 const ui = t(lang);
 const project = slug ? (await getProjects()).find((p) => p.id === slug) : undefined;
 const title = project ? tx(project.data.title, lang) : page === 'home' ? undefined : ui.nav[page];
-const description = project ? tx(project.data.description, lang) : undefined;
+const clip = (text: string, max = 155) => (text.length > max ? text.slice(0, max - 1).replace(/\s+\S*$/, '') + '…' : text);
+const aboutText = (ui.about.body[0] as string | undefined) ?? '';
+const description = project
+  ? tx(project.data.description, lang)
+  : page === 'portfolio'
+    ? `${ui.portfolio.intro} ${ui.description}`
+    : page === 'about'
+      ? clip(`${aboutText}`)
+      : page === 'contact'
+        ? `${ui.contact.lead} ${ui.contact.chatText}`
+        : undefined;
+
+// imagem de compartilhamento: a capa do trabalho, cortada no formato do WhatsApp e das redes
+const cover = project ? await getImage({ src: project.data.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' }) : undefined;
+const url = (route: string) => (site.url ? site.url + route : route);
+const sameAs = Object.values(site.social).filter(Boolean);
+const person = {
+  '@type': 'Person',
+  '@id': url('/#dimitri'),
+  name: site.name,
+  jobTitle: ui.role,
+  description: ui.description,
+  url: url('/'),
+  image: url('/og.jpg'),
+  address: { '@type': 'PostalAddress', addressLocality: 'Rio de Janeiro', addressCountry: 'BR' },
+  knowsAbout: ['Generative AI', 'AI video', 'AI imagery', 'Advertising', 'Film'],
+  ...(sameAs.length ? { sameAs } : {}),
+};
+const jsonLd: object[] = [];
+if (page === 'home' && !slug) {
+  jsonLd.push({ '@context': 'https://schema.org', ...person });
+  jsonLd.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: url('/'), inLanguage: lang === 'pt' ? 'pt-BR' : 'en' });
+}
+if (project) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: tx(project.data.title, lang),
+    description: tx(project.data.description, lang),
+    dateCreated: String(project.data.year),
+    image: cover ? url(cover.src) : undefined,
+    creator: { '@id': url('/#dimitri') },
+    inLanguage: lang === 'pt' ? 'pt-BR' : 'en',
+  });
+}
 const View = { home: Home, portfolio: Portfolio, about: About, contact: Contact }[page];
 ---
 
-<Base lang={lang} page={page} slug={slug} title={title} description={description}>
+<Base lang={lang} page={page} slug={slug} title={title} description={description} image={cover?.src} jsonLd={jsonLd}>
   {slug ? <Project lang={lang} slug={slug} /> : <View lang={lang} />}
 </Base>
